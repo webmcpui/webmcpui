@@ -9,7 +9,7 @@ order: 4
 
 # WebMCP exposure
 
-WebMCP is an imperative browser API — `document.modelContext.registerTool(...)` — that lets a page offer tools to an AI agent running in or alongside the browser. webmcpui controls can register themselves as tools.
+WebMCP is an imperative browser API — `document.modelContext.registerTool(...)` — that lets a page offer tools to an AI agent running in or alongside the browser. It is being specified in the [W3C Web Machine Learning Community Group](https://github.com/webmachinelearning/webmcp). webmcpui controls can register themselves as tools.
 
 ## Opt in with `expose`
 
@@ -55,14 +55,30 @@ Controls with enumerated values (`<wmcp-select>`, `<wmcp-radio-group>`) generate
 
 WebMCP is a secure-context feature, so `document.modelContext` exists only on **HTTPS** pages — it's `undefined` on plain HTTP (`localhost` counts as secure). webmcpui's feature detection reads that as "no host present" and quietly does nothing, so your controls stay perfectly good form controls. If you're testing exposure on an `http://` staging box and see no tools, that's why.
 
+If you feature-detect yourself, the recommended check is:
+
+```js
+if (isSecureContext && 'modelContext' in document) { /* host present */ }
+```
+
+## Iframes and permissions policy
+
+WebMCP is gated by the `tools` [Permissions Policy](https://developer.mozilla.org/docs/Web/HTTP/Permissions_Policy) feature, which defaults to `'self'`. Controls inside a **cross-origin** `<iframe>` only get a `modelContext` if the embedding page allows it:
+
+```html
+<iframe src="https://widgets.example.com/booking" allow="tools"></iframe>
+```
+
+Tools are also scoped to the **document** that registered them: they disappear on navigation, and by default are visible only to same-origin documents in the same tab.
+
 ## Designed for a human in the loop
 
-WebMCP is explicitly a **human-in-the-loop** API — its own goals call out cooperative workflows where a person delegates to an agent while keeping visibility and control, and rule out fully autonomous, headless operation. There is, as yet, **no built-in confirmation or user-prompting primitive** in `registerTool` (it's an [open question](https://github.com/webmachinelearning/webmcp/issues/165)). So consent stays a UI decision you make: an agent can *set* a value or *open* a [dialog](/docs/elements/dialog), but the consequential step — submitting, confirming — remains a deliberate human action. That's the line webmcpui draws by default.
+WebMCP is explicitly a **human-in-the-loop** API — its own goals call out cooperative workflows where a person delegates to an agent while keeping visibility and control, and rule out fully autonomous, headless operation. There is, as yet, **no built-in confirmation or user-prompting primitive** in `registerTool` (a `requestUserInput()` is [under discussion](https://github.com/webmachinelearning/webmcp/issues/165)). What the spec does offer is a set of tool **annotations** — `readOnlyHint`, `consequentialHint`, `untrustedContentHint` — that tell the agent how careful to be. So consent stays a UI decision you make: an agent can *set* a value or *open* a [dialog](/docs/elements/dialog), but the consequential step — submitting, confirming — remains a deliberate human action. That's the line webmcpui draws by default.
 
 ## Imperative and declarative
 
-The API webmcpui builds on is the **imperative** one (`registerTool`). A **declarative** companion is also being standardized: native attributes (`toolname`, `tooldescription`, `toolparamdescription`, `toolautosubmit`) that annotate a plain `<form>` directly. The two describe the same kind of tool; webmcpui uses the imperative path under the hood because it's the lower-level primitive and the only one that covers interaction beyond forms — a [button](/docs/elements/button)'s click or a dialog's open aren't expressible as form annotations.
+The API webmcpui builds on is the **imperative** one (`registerTool`), which is the only standards-track path today. A **declarative** companion — native attributes (`toolname`, `tooldescription`, `toolparamdescription`, `toolautosubmit`) that annotate a plain `<form>` — was removed from the spec in October 2026 and kept as a ["future exploration" explainer](https://github.com/webmachinelearning/webmcp/blob/main/declarative-api-explainer.md); Chrome still ships it in the origin trial. webmcpui uses the imperative path under the hood because it's the lower-level primitive and the only one that covers interaction beyond forms — a [button](/docs/elements/button)'s click or a dialog's open aren't expressible as form annotations. A form-level tool that speaks the declarative vocabulary is on the [roadmap](https://github.com/webmcpui/webmcpui/blob/main/ROADMAP.md).
 
 ## Spec status
 
-As of mid-2026 WebMCP is early but moving: a **public origin trial in Chrome 149+**, with Gemini in Chrome as the first consumer. The surface still shifts month to month — it moved to `document.modelContext` (with `navigator.modelContext` deprecated in Chrome 150), and is `undefined` for almost everyone else. Everything here is additive and feature-detected, so adopting webmcpui costs nothing today and pays off as hosts ship. webmcpui detects both surfaces and prefers `document.modelContext`. To exercise exposure now, use the [fake agent](/docs/testing).
+As of late 2026 WebMCP is a W3C CG draft shipping behind **origin trials in Chrome 149–162 and Edge 150+** (Edge's runs to March 2027), at Chrome's "prepare to ship" stage with no Intent to Ship yet. The entry point is `document.modelContext` only — `navigator.modelContext` was deprecated in Chrome 150 and removed in 152. Agents consuming page tools today include Brave Leo, ChatGPT Desktop and Meta's Ray-Ban Display; Gemini in Chrome's integration is still in developer trials. The surface still shifts month to month, so everything here is additive and feature-detected: adopting webmcpui costs nothing today and pays off as hosts ship. To try it locally, enable `chrome://flags/#enable-webmcp-testing`; to exercise exposure without a real host, use the [fake agent](/docs/testing). We keep a running [gap analysis](https://github.com/webmcpui/webmcpui/blob/main/docs/webmcp-gap-analysis.md) against the spec.

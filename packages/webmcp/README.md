@@ -6,10 +6,11 @@ own — zero dependencies, Lit-free, ~2 kB. Register tools with a page's
 [`@webmcpui/core`](https://www.npmjs.com/package/@webmcpui/core) component
 library (which builds on this package).
 
-Everything is additive and feature-detected: WebMCP ships only behind a Chrome
-origin trial today, so on pages with no agent host every call is a safe no-op.
-The package prefers the canonical `document.modelContext` and falls back to the
-deprecated `navigator.modelContext`.
+Everything is additive and feature-detected: WebMCP ships behind origin trials
+today (Chrome 149–162, Edge 150+), so on pages with no agent host every call is
+a safe no-op. The host surface is `document.modelContext`, on secure contexts
+only; the earlier `navigator.modelContext` was removed in Chrome 152 and is not
+consulted.
 
 ## Install
 

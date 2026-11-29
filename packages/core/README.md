@@ -83,10 +83,10 @@ containing `<form>` via `ElementInternals`.
 ## WebMCP exposure
 
 Opt in with `expose`. The element registers an imperative WebMCP tool on connect
-and unregisters on disconnect. It is feature-detected — preferring
-`document.modelContext` (canonical as of the Chrome 149+ origin trial) and
-falling back to the deprecated `navigator.modelContext` — and a complete no-op
-when no host is present, so the element is always a good control first.
+and unregisters on disconnect. It is feature-detected against
+`document.modelContext` (the only WebMCP entry point; `navigator.modelContext`
+was removed in Chrome 152) and a complete no-op when no host is present, so the
+element is always a good control first.
 
 ```html
 <!-- form control → a "fill" tool that sets a value -->
