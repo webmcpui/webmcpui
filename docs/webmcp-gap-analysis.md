@@ -218,7 +218,7 @@ validation when `type="number"`, or advertise `string` honestly.
 
 ### P2 — positioning: what makes this *the* WebMCP UI library
 
-**2.1 Make the fake agent a faithful host (or build it on the W3C polyfill)**
+**2.1 Rebuild the fake agent on `@w3c/webmcp-polyfill`**
 `packages/core/src/testing.ts`. Today it returns `{unregister}`, ignores the
 signal, never rejects, has no `getTools`/`executeTool`/events, and `call()`
 returns our object instead of the host's string. Everyone who learns WebMCP
@@ -230,13 +230,23 @@ duplicate/invalid name and empty description exactly like Chrome; honours
 that calls `execute(input, { signal })`, `JSON.stringify`s the result, and
 fires `toolactivated`/`toolcancel`/`toolchange`. `agent.call(name, args)` stays
 as sugar on top and returns the **parsed** result so tests stay readable.
-Evaluate wrapping `@w3c/webmcp-polyfill` instead of maintaining our own; if its
-behaviour matches, "our test host *is* the W3C polyfill" is a strong line. Keep
-`restore()`.
+Decision (see §4): wrap `@w3c/webmcp-polyfill` rather than maintain our own
+stub. `installFakeAgent()` becomes a thin inspection layer over it (`tools`,
+`get`, `call`, `restore`), and where the polyfill's behaviour diverges from
+Chrome we file issues and patches upstream instead of forking. "Our test host
+*is* the W3C polyfill" is then simply true.
 
-**2.2 Ship a form-level tool: `<wmcp-form expose>`**
-New element (plus `register.ts`, `index.ts`, `append-global-dts.mjs`, tokens,
-wrappers, docs per the PR template). This is the big one.
+**2.2 Ship a form-level tool in two layers: `exposeForm()` then `<wmcp-form>`**
+Decision (see §4): the lower layer is a Lit-free `exposeForm(form)` in
+`@webmcpui/webmcp` that reads the **same attributes Chrome's declarative API
+reads** (`toolname`, `tooldescription`, `toolparamdescription`,
+`toolautosubmit`), synthesizes the schema from control `name`s, labels and
+`required` the way Chrome does, and steps aside when the browser has native
+declarative support. It works on any `<form>` on any site, which makes it the
+declarative-API polyfill the W3C polyfill explicitly does not provide. The
+upper layer, `<wmcp-form>` (new element plus `register.ts`, `index.ts`,
+`append-global-dts.mjs`, tokens, wrappers, docs per the PR template), is the
+component sugar on top. This is the big one.
 
 Chrome's declarative API and its best practices both model *a form* as *one
 tool*: one `inputSchema` whose properties are the fields, `required` from the
@@ -277,12 +287,12 @@ differentiator no plain-form approach can offer.
 **2.4 Outcome-oriented default names for consequential actions**
 `button.ts:225-240`. Chrome's guidance: name tools by outcome, not UI mechanics,
 and distinguish execution from initiation (`create-event` vs
-`start-event-creation`). `click_book` is mechanics. Keep `click_` for plain
-buttons, but default `type="submit"` to `submit_<form name | name>` and
-`type="reset"` to `reset_<…>`, and update the generated descriptions to say
+`start-event-creation`). `click_book` is mechanics. Keep `click-` for plain
+buttons, but default `type="submit"` to `submit-<form name | name>` and
+`type="reset"` to `reset-<…>`, and update the generated descriptions to say
 what happens ("Submit the booking form") rather than "Click the Book button".
-Keep snake_case; the spec allows both separators and Chrome's examples use
-kebab-case, so document the choice.
+Decision (see §4): default names switch to **kebab-case** in 0.5.0 to match
+Chrome's reference examples; the separator lives in one constant.
 
 **2.5 Add `@webmcpui/webmcp` conveniences people will reach for**
 `packages/webmcp/src/index.ts`. Small, Lit-free helpers that make the package
@@ -358,21 +368,68 @@ All of these say something that was true in June and is false now.
 4. **Site: real-host inspector + OT registration (P2.7), continuation docs (2.6)**.
 5. **`@webmcpui/webmcp` helpers (2.5)** as demand shows which ones people want.
 
-## 4. Decisions needed from the team
+## 4. Decisions — recommended through the project's decision lens
 
-- **Result shape** (0.5): plain `{ ok, … }` objects with `outputSchema`, as
-  recommended, or keep an MCP-style envelope for familiarity? (Recommendation:
-  plain objects. The host flattens everything to a string anyway, and
-  `outputSchema` is the spec's answer to "what shape is this".)
-- **Fake host**: maintain our own spec-faithful stub, or wrap
-  `@w3c/webmcp-polyfill`? (Recommendation: spike the wrap first; fall back to
-  our own only if its behaviour diverges from Chrome in ways tests notice.)
-- **Form tool API**: new `<wmcp-form>` element vs upgrading a plain `<form expose>`?
-  (Recommendation: a `<wmcp-form>` element, because it needs to own aggregation
-  and submission semantics and we already have the element pipeline for docs,
-  wrappers, and tokens.)
-- **Naming convention**: stay snake_case (`fill_email`) or match Chrome's
-  kebab-case examples (`fill-email`)? Both are legal. (Recommendation: stay;
-  document it; make it a single constant so it is trivially changeable.)
-- **Origin trial registration** for webmcpui.com so the site can demo against
-  the real API.
+**How we decide, for this and every future call:** view each option through
+"match the official WebMCP standard, embrace the community". Prefer what the
+spec and the reference implementations do over what is familiar from adjacent
+ecosystems; prefer building on and contributing to the working group's own
+artifacts (spec, `webmcp-types`, `@w3c/webmcp-polyfill`) over forking or
+inventing; use spec vocabulary verbatim. The lens is recorded in
+[`open-decisions.md`](./open-decisions.md) so it outlives this document.
+
+Applied to the five open decisions, three recommendations hold and two change.
+
+1. **Result shape: plain objects plus `outputSchema`. Holds, and gets stronger.**
+   The spec and Chrome's docs return plain values and describe them with
+   `outputSchema`. The MCP envelope is another project's wire format, and the
+   W3C polyfill does not use it either. Refinement: the spec signals failure by
+   *rejecting*, which surfaces to the caller as `OperationError`. Validation
+   outcomes stay as `{ ok: false, error }` results, because the agent needs the
+   message; hard refusals (a disabled button, an unknown menu item) reject.
+   **To verify on a real host:** whether Chrome forwards the rejection message
+   to the agent. Decision 5 is what lets us test it.
+
+2. **Fake host: wrap `@w3c/webmcp-polyfill`. Changes from "spike it" to "do it".**
+   It is a W3C Open Source Program pilot, never overrides a native host, and
+   already models `registerTool`, `getTools`, `executeTool`, the events and
+   `AbortSignal`. `installFakeAgent` becomes a thin inspection layer on top.
+   Where its behaviour diverges from Chrome we file issues and patches upstream
+   rather than fork. That gives webmcpui a visible contributor footprint in the
+   working group's own repos.
+
+3. **Form tool: two layers, with the lower one a declarative-API polyfill. Changes.**
+   Chrome's declarative API still ships through the origin trial and the W3C
+   polyfill explicitly leaves it uncovered; that gap is ours to fill. A Lit-free
+   `exposeForm(form)` in `@webmcpui/webmcp` reads the attributes Chrome reads
+   (`toolname`, `tooldescription`, `toolparamdescription`, `toolautosubmit`),
+   synthesizes the schema the way Chrome does, and steps aside when native
+   support exists. It works on any `<form>` on any site. `<wmcp-form>` is the
+   component sugar on top. Two cautions: the attribute vocabulary left the spec
+   in October, so ship this from a separate entry point
+   (`@webmcpui/webmcp/forms`); and `SubmitEvent.agentInvoked` plus
+   `respondWith()` cannot be polyfilled, so the docs must say which parts are
+   native-only. Customized built-ins (`<form is="wmcp-form">`) are out: Safari
+   never shipped them.
+
+4. **Naming: switch to kebab-case in 0.5.0. Changes.** The spec has no
+   preference, but Chrome's reference examples use `create-event` and
+   `start-event-creation`, and every tutorial will copy them. 0.5.0 is already
+   breaking, so the switch is free now and expensive later. One constant.
+
+5. **Origin trial: register for both Chrome and Edge.** Needs the project
+   owner's Google and Microsoft accounts. Once the tokens are in the site
+   (`<meta http-equiv="origin-trial">`), the inspector demo (2.7) runs against
+   the real API and we can close the open question in decision 1.
+
+**Three community moves beyond the five decisions**
+
+- **Depend on `webmcp-types`** for the host surface instead of our hand-rolled
+  `ModelContextLike` (also P1.5).
+- **File the issues only we would notice.** Shadow-DOM registration is
+  unspecified; `toolchange` coalescing (issue #374) directly affects our
+  re-registration pattern. Raising them puts webmcpui in the working group's
+  conversation.
+- **Use spec vocabulary verbatim in our attributes.** A `consequential`
+  attribute that maps to `consequentialHint`; nothing invented beyond the four
+  annotation fields.
