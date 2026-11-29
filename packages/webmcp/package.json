@@ -1,7 +1,7 @@
 {
   "name": "@webmcpui/webmcp",
   "version": "1.0.0-beta.1",
-  "description": "Imperative WebMCP exposure layer — register browser-side tools with the model context host.",
+  "description": "Imperative WebMCP exposure layer \u2014 register browser-side tools with document.modelContext, feature-detected and spec-aligned.",
   "license": "MIT",
   "author": "Gary Pfaff (Pfaff Digital)",
   "homepage": "https://webmcpui.com",
@@ -16,7 +16,9 @@
   "keywords": [
     "webmcp",
     "modelcontext",
-    "ai-agents"
+    "model-context",
+    "ai-agents",
+    "browser-agents"
   ],
   "type": "module",
   "exports": {
@@ -31,13 +33,24 @@
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",
+    "test": "wtr",
+    "test:watch": "wtr --watch",
     "clean": "rm -rf dist"
   },
   "publishConfig": {
     "access": "public"
   },
   "devDependencies": {
+    "@open-wc/testing": "^5.0.0",
+    "@w3c/webmcp-polyfill": "^0.2.0",
+    "@web/dev-server-esbuild": "^2.0.0",
+    "@web/test-runner": "^1.0.0",
+    "@web/test-runner-playwright": "^1.0.0",
+    "playwright": "^1.62.1",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "webmcp-types": "^0.2.1"
   }
 }

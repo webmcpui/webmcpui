@@ -105,9 +105,8 @@ describe('wmcp-popover', () => {
       const agent = installFakeAgent();
       try {
         await fixture<WmcpPopover>(html`<wmcp-popover name="details" label="Details">x</wmcp-popover>`);
-        expect(agent.tools).to.have.length(0);
+        expect(await agent.tools()).to.have.length(0);
       } finally {
-        agent.restore();
       }
     });
 
@@ -120,7 +119,7 @@ describe('wmcp-popover', () => {
         await el.updateComplete;
         await new Promise((r) => requestAnimationFrame(() => r(null)));
 
-        const tool = agent.get('open_details');
+        const tool = await agent.get('open_details');
         expect(tool).to.exist;
         expect((tool!.inputSchema as any).properties).to.deep.equal({});
 
@@ -129,7 +128,6 @@ describe('wmcp-popover', () => {
         expect(el.open).to.be.true;
         expect(result.content[0]!.text).to.contain('Opened');
       } finally {
-        agent.restore();
       }
     });
 
@@ -140,11 +138,10 @@ describe('wmcp-popover', () => {
           html`<wmcp-popover name="details" expose>x</wmcp-popover>`,
         );
         await el.updateComplete;
-        expect(agent.tools).to.have.length(1);
+        expect(await agent.tools()).to.have.length(1);
         el.remove();
-        expect(agent.tools).to.have.length(0);
+        expect(await agent.tools()).to.have.length(0);
       } finally {
-        agent.restore();
       }
     });
   });

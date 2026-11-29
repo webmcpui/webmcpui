@@ -52,6 +52,7 @@
     "access": "public"
   },
   "dependencies": {
+    "@w3c/webmcp-polyfill": "0.2.0",
     "@webmcpui/webmcp": "workspace:*",
     "lit": "^3.3.3"
   },

@@ -73,9 +73,8 @@ describe('wmcp-toast', () => {
       const agent = installFakeAgent();
       try {
         await fixture<WmcpToast>(html`<wmcp-toast></wmcp-toast>`);
-        expect(agent.tools).to.have.length(0);
+        expect(await agent.tools()).to.have.length(0);
       } finally {
-        agent.restore();
       }
     });
 
@@ -84,11 +83,10 @@ describe('wmcp-toast', () => {
       try {
         const el = await fixture<WmcpToast>(html`<wmcp-toast expose></wmcp-toast>`);
         await el.updateComplete;
-        const tool = agent.get('read_notifications');
+        const tool = await agent.get('read_notifications');
         expect(tool).to.exist;
         expect((tool!.inputSchema as any).properties).to.deep.equal({});
       } finally {
-        agent.restore();
       }
     });
 
@@ -97,9 +95,8 @@ describe('wmcp-toast', () => {
       try {
         const el = await fixture<WmcpToast>(html`<wmcp-toast name="status" expose></wmcp-toast>`);
         await el.updateComplete;
-        expect(agent.get('read_status')).to.exist;
+        expect(await agent.get('read_status')).to.exist;
       } finally {
-        agent.restore();
       }
     });
 
@@ -114,7 +111,6 @@ describe('wmcp-toast', () => {
         expect(result.content[0]!.text).to.contain('Payment received');
         expect(result.content[0]!.text).to.contain('success');
       } finally {
-        agent.restore();
       }
     });
 
@@ -130,7 +126,6 @@ describe('wmcp-toast', () => {
         expect(result.content[0]!.text).to.contain('Recently shown');
         expect(result.content[0]!.text).to.contain('Export ready');
       } finally {
-        agent.restore();
       }
     });
 
@@ -142,7 +137,6 @@ describe('wmcp-toast', () => {
         const result = await agent.call('read_notifications');
         expect(result.content[0]!.text).to.contain('No notifications');
       } finally {
-        agent.restore();
       }
     });
 
@@ -151,11 +145,10 @@ describe('wmcp-toast', () => {
       try {
         const el = await fixture<WmcpToast>(html`<wmcp-toast expose></wmcp-toast>`);
         await el.updateComplete;
-        expect(agent.tools).to.have.length(1);
+        expect(await agent.tools()).to.have.length(1);
         el.remove();
-        expect(agent.tools).to.have.length(0);
+        expect(await agent.tools()).to.have.length(0);
       } finally {
-        agent.restore();
       }
     });
   });

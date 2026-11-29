@@ -41,7 +41,7 @@ async function runAgent() {
   log.value = [{ role: 'agent', text: `call select_row_action({ item: "${item}" })` }];
   try {
     const result = await agent.call('select_row_action', { item });
-    log.value.push({ role: 'tool', text: result.content.map((c) => c.text).join(' ') });
+    log.value.push({ role: 'tool', text: describeToolResult(result) });
   } catch (err) {
     log.value.push({ role: 'tool', text: String(err) });
   } finally {

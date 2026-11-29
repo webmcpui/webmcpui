@@ -122,7 +122,7 @@ describe('wmcp-checkbox', () => {
         );
         await el.updateComplete;
 
-        const tool = agent.get('fill_terms');
+        const tool = await agent.get('fill_terms');
         expect(tool).to.exist;
         const checkedSchema = (tool!.inputSchema as any).properties.checked;
         expect(checkedSchema.type).to.equal('boolean');
@@ -136,7 +136,6 @@ describe('wmcp-checkbox', () => {
         await el.updateComplete;
         expect(el.checked).to.be.false;
       } finally {
-        agent.restore();
       }
     });
   });

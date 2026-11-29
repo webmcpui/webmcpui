@@ -148,7 +148,7 @@ describe('wmcp-select', () => {
         `);
         await el.updateComplete;
 
-        const tool = agent.get('fill_color');
+        const tool = await agent.get('fill_color');
         expect(tool).to.exist;
         const valueSchema = (tool!.inputSchema as any).properties.value;
         expect(valueSchema.enum).to.deep.equal(['red', 'green']);
@@ -158,7 +158,6 @@ describe('wmcp-select', () => {
         expect(el.value).to.equal('green');
         expect(result.content[0]!.text).to.contain('green');
       } finally {
-        agent.restore();
       }
     });
   });

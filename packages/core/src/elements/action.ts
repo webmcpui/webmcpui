@@ -42,10 +42,8 @@ export abstract class WmcpAction extends WmcpExposable {
     return this.label || this.name || this.defaultNameSuffix;
   }
 
-  override get resolvedToolName(): string {
-    return (
-      this.toolName || `${this.actionVerb}_${this.name || this.defaultNameSuffix}`
-    );
+  protected override get defaultToolName(): string {
+    return `${this.actionVerb}_${this.name || this.defaultNameSuffix}`;
   }
 
   protected override get defaultToolDescription(): string {

@@ -111,7 +111,7 @@ async function onSend(text: string) {
     if (q) await agent.call('switch_quarter', { tab: q });
     if (r) await agent.call('switch_region', { tab: r });
     const result = await agent.call('read_revenue');
-    const answer = result?.content.map((c) => c.text).join(' ');
+    const answer = result == null ? undefined : describeToolResult(result);
     if (answer) agent.note(`Answer: ${answer}`);
   });
 }

@@ -47,7 +47,7 @@ async function runAgent() {
   log.value.push({ role: 'agent', text: 'call read_notifications()' });
   try {
     const result = await agent.call('read_notifications');
-    log.value.push({ role: 'tool', text: result.content.map((c) => c.text).join(' ') });
+    log.value.push({ role: 'tool', text: describeToolResult(result) });
   } catch (err) {
     log.value.push({ role: 'tool', text: String(err) });
   } finally {

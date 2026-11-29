@@ -222,8 +222,8 @@ export class WmcpToast extends WmcpExposable {
 
   // --- WmcpExposable hooks (the agent's *read* surface) -------------------
 
-  override get resolvedToolName(): string {
-    return this.toolName || `read_${this.name || 'notifications'}`;
+  protected override get defaultToolName(): string {
+    return `read_${this.name || 'notifications'}`;
   }
 
   protected override get defaultToolDescription(): string {

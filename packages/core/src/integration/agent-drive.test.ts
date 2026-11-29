@@ -98,15 +98,14 @@ describe('agent drives a booking form', () => {
   });
 
   after(() => {
-    agent.restore();
     container.remove();
   });
 
-  it('registers the tools an agent needs to drive the form', () => {
-    expect(agent.get('fill_email'), 'fill_email').to.exist;
-    expect(agent.get('fill_party'), 'fill_party').to.exist;
-    expect(agent.get('click_book'), 'click_book').to.exist;
-    expect(agent.get('read_notifications'), 'read_notifications').to.exist;
+  it('registers the tools an agent needs to drive the form', async () => {
+    expect(await agent.get('fill_email'), 'fill_email').to.exist;
+    expect(await agent.get('fill_party'), 'fill_party').to.exist;
+    expect(await agent.get('click_book'), 'click_book').to.exist;
+    expect(await agent.get('read_notifications'), 'read_notifications').to.exist;
   });
 
   it('rejects an invalid email and surfaces the zod message', async () => {

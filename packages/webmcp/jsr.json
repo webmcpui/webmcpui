@@ -11,5 +11,8 @@
       "README.md",
       "LICENSE"
     ]
+  },
+  "imports": {
+    "webmcp-types": "npm:webmcp-types@^0.2.1"
   }
 }

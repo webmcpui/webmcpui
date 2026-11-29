@@ -111,9 +111,8 @@ describe('wmcp-button', () => {
       const agent = installFakeAgent();
       try {
         await fixture<WmcpButton>(html`<wmcp-button name="save">Save</wmcp-button>`);
-        expect(agent.tools).to.have.length(0);
+        expect(await agent.tools()).to.have.length(0);
       } finally {
-        agent.restore();
       }
     });
 
@@ -127,11 +126,10 @@ describe('wmcp-button', () => {
         );
         await el.updateComplete;
 
-        const tool = agent.get('save_record');
+        const tool = await agent.get('save_record');
         expect(tool).to.exist;
         expect((tool!.inputSchema as any).properties).to.deep.equal({});
       } finally {
-        agent.restore();
       }
     });
 
@@ -150,7 +148,6 @@ describe('wmcp-button', () => {
         expect(result.isError).to.not.equal(true);
         expect(result.content[0]!.text).to.contain('Go');
       } finally {
-        agent.restore();
       }
     });
 
@@ -178,7 +175,6 @@ describe('wmcp-button', () => {
         expect(result.isError).to.not.equal(true);
         expect(result.content[0]!.text).to.contain('submitted the form');
       } finally {
-        agent.restore();
       }
     });
 
@@ -207,7 +203,6 @@ describe('wmcp-button', () => {
         expect(result.isError).to.be.true;
         expect(result.content[0]!.text).to.contain('was not submitted');
       } finally {
-        agent.restore();
       }
     });
 
@@ -226,7 +221,6 @@ describe('wmcp-button', () => {
         expect(result.isError).to.be.true;
         expect(result.content[0]!.text).to.contain('not inside a form');
       } finally {
-        agent.restore();
       }
     });
 
@@ -248,7 +242,6 @@ describe('wmcp-button', () => {
         expect(result.isError).to.not.equal(true);
         expect(result.content[0]!.text).to.contain('reset the form');
       } finally {
-        agent.restore();
       }
     });
 
@@ -267,7 +260,6 @@ describe('wmcp-button', () => {
         expect(result.isError).to.not.equal(true);
         expect(result.content[0]!.text).to.equal('Clicked the "Go" button.');
       } finally {
-        agent.restore();
       }
     });
 
@@ -286,7 +278,6 @@ describe('wmcp-button', () => {
         expect(result.isError).to.be.true;
         expect(result.content[0]!.text).to.contain('disabled');
       } finally {
-        agent.restore();
       }
     });
 
@@ -297,12 +288,11 @@ describe('wmcp-button', () => {
           html`<wmcp-button name="go" expose>Go</wmcp-button>`,
         );
         await el.updateComplete;
-        expect(agent.tools).to.have.length(1);
+        expect(await agent.tools()).to.have.length(1);
 
         el.remove();
-        expect(agent.tools).to.have.length(0);
+        expect(await agent.tools()).to.have.length(0);
       } finally {
-        agent.restore();
       }
     });
   });

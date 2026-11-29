@@ -72,9 +72,8 @@ describe('wmcp-menu', () => {
         await fixture<WmcpMenu>(
           html`<wmcp-menu name="actions"><option value="edit">Edit</option></wmcp-menu>`,
         );
-        expect(agent.tools).to.have.length(0);
+        expect(await agent.tools()).to.have.length(0);
       } finally {
-        agent.restore();
       }
     });
 
@@ -91,14 +90,13 @@ describe('wmcp-menu', () => {
         await el.updateComplete;
         await new Promise((r) => requestAnimationFrame(() => r(null)));
 
-        const tool = agent.get('select_actions');
+        const tool = await agent.get('select_actions');
         expect(tool).to.exist;
         const itemSchema = (tool!.inputSchema as any).properties.item;
         expect(itemSchema.type).to.equal('string');
         // Disabled items are excluded from the enum.
         expect(itemSchema.enum).to.deep.equal(['edit', 'duplicate']);
       } finally {
-        agent.restore();
       }
     });
 
@@ -122,7 +120,6 @@ describe('wmcp-menu', () => {
         expect(detail).to.deep.equal({ value: 'duplicate', label: 'Duplicate' });
         expect(result.content[0]!.text).to.contain('Duplicate');
       } finally {
-        agent.restore();
       }
     });
 
@@ -143,7 +140,6 @@ describe('wmcp-menu', () => {
         const disabled = await agent.call('select_actions', { item: 'delete' });
         expect(disabled.isError).to.be.true;
       } finally {
-        agent.restore();
       }
     });
 
@@ -157,16 +153,15 @@ describe('wmcp-menu', () => {
         );
         await el.updateComplete;
         await new Promise((r) => requestAnimationFrame(() => r(null)));
-        expect((agent.get('select_actions')!.inputSchema as any).properties.item.enum).to.deep.equal(['edit']);
+        expect(((await agent.get('select_actions'))!.inputSchema as any).properties.item.enum).to.deep.equal(['edit']);
 
         el.items = [
           { value: 'one', label: 'One' },
           { value: 'two', label: 'Two' },
         ];
         await el.updateComplete;
-        expect((agent.get('select_actions')!.inputSchema as any).properties.item.enum).to.deep.equal(['one', 'two']);
+        expect(((await agent.get('select_actions'))!.inputSchema as any).properties.item.enum).to.deep.equal(['one', 'two']);
       } finally {
-        agent.restore();
       }
     });
 
@@ -179,11 +174,10 @@ describe('wmcp-menu', () => {
           </wmcp-menu>`,
         );
         await el.updateComplete;
-        expect(agent.tools).to.have.length(1);
+        expect(await agent.tools()).to.have.length(1);
         el.remove();
-        expect(agent.tools).to.have.length(0);
+        expect(await agent.tools()).to.have.length(0);
       } finally {
-        agent.restore();
       }
     });
   });

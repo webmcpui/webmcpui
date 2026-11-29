@@ -69,13 +69,21 @@ export { defineComponents } from './register.js';
 // WebMCP exposure layer
 export {
   exposeTool,
+  getModelContext,
+  isValidToolName,
   isWebMCPAvailable,
+  sanitizeToolName,
+  whenToolsReady,
+  type ExposeToolOptions,
   type JSONSchema,
+  type ToolDisposer,
+  type WebMCP,
+  type WebMCPToolAnnotations,
   type WebMCPToolDefinition,
+  type WebMCPToolExecuteOptions,
   type WebMCPToolResult,
   type WebMCPToolResultContent,
-  type ToolDisposer,
-} from "@webmcpui/webmcp";
+} from '@webmcpui/webmcp';
 
 // Standard Schema validation
 export {

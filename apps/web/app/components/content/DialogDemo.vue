@@ -46,7 +46,7 @@ async function runAgent() {
   log.value = [{ role: 'agent', text: 'call confirm_booking()' }];
   try {
     const result = await agent.call('confirm_booking');
-    log.value.push({ role: 'tool', text: result.content.map((c) => c.text).join(' ') });
+    log.value.push({ role: 'tool', text: describeToolResult(result) });
   } catch (err) {
     log.value.push({ role: 'tool', text: String(err) });
   } finally {

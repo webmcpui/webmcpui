@@ -22,8 +22,22 @@ export interface DemoLogLine {
  *
  * Lifecycle: `start(pageTools)` from DemoStage @open, `stop()` from @close
  * (disposes page tools so reopening re-registers cleanly), `destroy()` from
- * `onBeforeUnmount` (also restores `navigator.modelContext`).
+ * `onBeforeUnmount`. The host itself (the W3C polyfill, or the browser's own
+ * `document.modelContext` where one exists) is page-level and stays installed.
  */
+
+/**
+ * Render a tool result for a human log line. Results are plain JSON values
+ * (the host stringifies them for the agent); webmcpui elements return objects
+ * with a `message`, which is what a person wants to read.
+ */
+export function describeToolResult(result: unknown): string {
+  if (typeof result === 'string') return result;
+  if (result && typeof result === 'object' && 'message' in result) {
+    return String((result as { message: unknown }).message);
+  }
+  return JSON.stringify(result);
+}
 export function useDemoAgent() {
   const tools = ref<DemoToolInfo[]>([]);
   const log = ref<DemoLogLine[]>([]);
@@ -41,11 +55,12 @@ export function useDemoAgent() {
     // Let the wmcp elements in the just-opened overlay upgrade and register.
     await nextTick();
     await new Promise((r) => requestAnimationFrame(() => r(null)));
-    refreshTools();
+    await refreshTools();
   }
 
-  function refreshTools() {
-    tools.value = (agent?.tools ?? []).map((t) => ({
+  async function refreshTools() {
+    const registered = agent ? await agent.tools() : [];
+    tools.value = registered.map((t) => ({
       name: t.name,
       description: t.description,
       schema: t.inputSchema,
@@ -75,10 +90,7 @@ export function useDemoAgent() {
     await new Promise((r) => setTimeout(r, delay));
     try {
       const result = await agent!.call(name, args);
-      log.value.push({
-        role: 'tool',
-        text: result.content.map((c) => c.text).join(' '),
-      });
+      log.value.push({ role: 'tool', text: describeToolResult(result) });
       return result;
     } catch (err) {
       log.value.push({ role: 'tool', text: String(err) });
@@ -109,7 +121,6 @@ export function useDemoAgent() {
 
   function destroy() {
     stop();
-    agent?.restore();
     agent = undefined;
   }
 

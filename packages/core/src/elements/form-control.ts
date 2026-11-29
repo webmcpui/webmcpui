@@ -267,8 +267,8 @@ export abstract class WmcpFormControl extends WmcpExposable {
     this.syncFormValue();
   }
 
-  override get resolvedToolName(): string {
-    return this.toolName || `fill_${this.name || this.controlNoun}`;
+  protected override get defaultToolName(): string {
+    return `fill_${this.name || this.controlNoun}`;
   }
 
   protected override get defaultToolDescription(): string {
@@ -276,7 +276,7 @@ export abstract class WmcpFormControl extends WmcpExposable {
   }
 
   protected override get toolReactiveProps(): readonly string[] {
-    return [...super.toolReactiveProps, 'name'];
+    return [...super.toolReactiveProps, 'name', 'label'];
   }
 
   protected override async executeTool(

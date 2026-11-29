@@ -65,7 +65,7 @@ describe('wmcp-switch', () => {
         );
         await el.updateComplete;
 
-        const tool = agent.get('fill_notify');
+        const tool = await agent.get('fill_notify');
         expect(tool).to.exist;
         expect((tool!.inputSchema as any).properties.checked.type).to.equal('boolean');
 
@@ -78,7 +78,6 @@ describe('wmcp-switch', () => {
         await el.updateComplete;
         expect(el.checked).to.be.false;
       } finally {
-        agent.restore();
       }
     });
   });
