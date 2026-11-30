@@ -213,7 +213,7 @@ describe('wmcp-radio-group', () => {
         const result = await agent.call('fill_size', { value: 'm' });
         await el.updateComplete;
         expect(el.value).to.equal('m');
-        expect(result.content[0]!.text).to.contain('m');
+        expect(result.message).to.contain('m');
       } finally {
       }
     });

@@ -65,7 +65,7 @@ The tool takes one argument — the item to pick, constrained to the enabled val
 }
 ```
 
-The `enum` tracks the live item set: change `items` and the tool re-registers with the new values. Selecting an unknown or disabled item returns an error result.
+The `enum` tracks the live item set: change `items` and the tool re-registers with the new values. Selecting an unknown or disabled item returns `ok: false` with an `error`; success returns `selected` with the item's value.
 
 ## Theming
 

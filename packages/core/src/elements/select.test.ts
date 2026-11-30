@@ -156,7 +156,7 @@ describe('wmcp-select', () => {
         const result = await agent.call('fill_color', { value: 'green' });
         await el.updateComplete;
         expect(el.value).to.equal('green');
-        expect(result.content[0]!.text).to.contain('green');
+        expect(result.message).to.contain('green');
       } finally {
       }
     });

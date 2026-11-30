@@ -27,10 +27,27 @@ For the example above, the registered tool is:
 | Field | Value |
 | --- | --- |
 | `name` | `fill_email` (`fill_` + the `name` attribute) |
+| `title` | `Email` (the `label`, for the agent's native UI) |
 | `description` | `Set the value of the "Email" field.` |
 | `inputSchema` | `{ type: 'object', properties: { value: { type: 'string' } }, required: ['value'] }` |
+| `outputSchema` | the result shape below |
+| `annotations` | `{ consequentialHint: true }` only when the `consequential` attribute is set |
 
 When the agent calls the tool, the element applies the value exactly as if a user typed it — updating state, running validation, announcing errors, and firing `input`/`change` events.
+
+## Tool results
+
+WebMCP has no result envelope of its own: `execute` returns any JSON-serializable value, the host stringifies it for the agent, and `outputSchema` says what to expect. Every webmcpui tool returns a plain object with `ok`, one human-readable `message`, and element-specific detail:
+
+```json
+{ "ok": true, "message": "Set \"Email\" to \"ada@example.com\".", "field": "Email", "value": "ada@example.com", "valid": true }
+```
+
+```json
+{ "ok": false, "message": "Set \"Email\" but validation failed: Enter a valid email", "error": "Enter a valid email", "field": "Email", "value": "nope", "valid": false }
+```
+
+Anything the agent should reason about — a validation failure, a disabled control, a form that did not submit — comes back as a value with `ok: false`, never as a thrown error. That is deliberate: a rejected `execute` reaches the agent only as a bare `OperationError` with the message dropped, so refusing *in the result* is the only way to tell it why. The same helpers are exported for your own tools: `toolOk(message, detail)`, `toolFailed(message, detail)`, and `toolResultSchema(detail)`.
 
 ## Customizing the tool
 
@@ -46,6 +63,9 @@ When the agent calls the tool, the element applies the value exactly as if a use
 
 - `tool-name` overrides the generated `fill_<name>`.
 - `tool-description` overrides the generated description.
+- `consequential` marks the tool `consequentialHint: true`, so the agent confirms with the user before calling it. Submit buttons set it by default.
+
+Tool names must match the spec's `[A-Za-z0-9_.-]{1,128}`. A `name` that doesn't (spaces, brackets, non-ASCII) is sanitized — `user[email]` becomes `fill_user-email` — with a console warning in development; set `tool-name` to choose the name yourself.
 
 Controls with enumerated values (`<wmcp-select>`, `<wmcp-radio-group>`) generate an `enum`-typed schema so the agent knows the exact allowed values.
 

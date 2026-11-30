@@ -13,7 +13,13 @@ import {
   supportsFormAssociation,
   warnFormAssociationUnavailable,
 } from '../internals.js';
-import type { WebMCPToolResult } from '@webmcpui/webmcp';
+import type { JSONSchema, WebMCPToolAnnotations } from '@webmcpui/webmcp';
+import {
+  toolFailed,
+  toolOk,
+  toolResultSchema,
+  type WmcpToolResult,
+} from '../tool-result.js';
 
 /** Visual variants `<wmcp-button>` supports (shadcn-aligned). */
 export type WmcpButtonVariant =
@@ -249,33 +255,55 @@ export class WmcpButton extends WmcpAction {
    * always runs (light-DOM handlers may be the point), even when there is no
    * form to drive.
    */
-  protected override executeTool(): WebMCPToolResult {
+  protected override get toolTitle(): string | undefined {
+    return this.label || this.textContent?.trim() || undefined;
+  }
+
+  /** Submit buttons are consequential by default; `consequential` can force it on any button. */
+  protected override toolAnnotations(): WebMCPToolAnnotations | undefined {
+    return this.consequential || this.type === 'submit'
+      ? { consequentialHint: true }
+      : undefined;
+  }
+
+  protected override get toolReactiveProps(): readonly string[] {
+    return [...super.toolReactiveProps, 'type'];
+  }
+
+  /** Result: whether the click ran and, for submit/reset, whether the form step happened. */
+  protected override toolOutputSchema(): JSONSchema {
+    return toolResultSchema(
+      {
+        clicked: { type: 'boolean', description: 'Whether the button was activated.' },
+        submitted: {
+          type: 'boolean',
+          description: 'Submit buttons only: whether the form actually submitted.',
+        },
+        reset: {
+          type: 'boolean',
+          description: 'Reset buttons only: whether a form was reset.',
+        },
+      },
+      ['clicked'],
+    );
+  }
+
+  protected override executeTool(): WmcpToolResult {
     const noun = this.actionNoun;
     if (this.disabled) {
-      return {
-        content: [
-          {
-            type: 'text',
-            text: `The "${noun}" button is disabled and can't be activated.`,
-          },
-        ],
-        isError: true,
-      };
+      return toolFailed(`The "${noun}" button is disabled and can't be activated.`, {
+        clicked: false,
+      });
     }
 
     if (this.type === 'submit') {
       const form = this.associatedForm;
       if (!form) {
         this.activate();
-        return {
-          content: [
-            {
-              type: 'text',
-              text: `Clicked the "${noun}" button, but it is not inside a form — nothing was submitted.`,
-            },
-          ],
-          isError: true,
-        };
+        return toolFailed(
+          `Clicked the "${noun}" button, but it is not inside a form — nothing was submitted.`,
+          { clicked: true, submitted: false, error: 'Not inside a form.' },
+        );
       }
       // `requestSubmit()` dispatches `submit` synchronously when constraint
       // validation passes and fires `invalid` events (no `submit`) when it
@@ -293,23 +321,14 @@ export class WmcpButton extends WmcpAction {
         form.removeEventListener('submit', witness, { capture: true });
       }
       return submitted
-        ? {
-            content: [
-              {
-                type: 'text',
-                text: `Clicked the "${noun}" button and submitted the form.`,
-              },
-            ],
-          }
-        : {
-            content: [
-              {
-                type: 'text',
-                text: `Clicked the "${noun}" button, but the form failed validation and was not submitted. Fix the invalid fields and try again.`,
-              },
-            ],
-            isError: true,
-          };
+        ? toolOk(`Clicked the "${noun}" button and submitted the form.`, {
+            clicked: true,
+            submitted: true,
+          })
+        : toolFailed(
+            `Clicked the "${noun}" button, but the form failed validation and was not submitted. Fix the invalid fields and try again.`,
+            { clicked: true, submitted: false, error: 'Form failed validation.' },
+          );
     }
 
     if (this.type === 'reset') {
@@ -317,29 +336,18 @@ export class WmcpButton extends WmcpAction {
       const form = this.associatedForm;
       this.activate();
       return form
-        ? {
-            content: [
-              {
-                type: 'text',
-                text: `Clicked the "${noun}" button and reset the form.`,
-              },
-            ],
-          }
-        : {
-            content: [
-              {
-                type: 'text',
-                text: `Clicked the "${noun}" button, but it is not inside a form — nothing was reset.`,
-              },
-            ],
-            isError: true,
-          };
+        ? toolOk(`Clicked the "${noun}" button and reset the form.`, {
+            clicked: true,
+            reset: true,
+          })
+        : toolFailed(
+            `Clicked the "${noun}" button, but it is not inside a form — nothing was reset.`,
+            { clicked: true, reset: false, error: 'Not inside a form.' },
+          );
     }
 
     this.activate();
-    return {
-      content: [{ type: 'text', text: `Clicked the "${noun}" button.` }],
-    };
+    return toolOk(`Clicked the "${noun}" button.`, { clicked: true });
   }
 
   // --- Activation ---------------------------------------------------------

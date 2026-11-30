@@ -108,8 +108,8 @@ describe('wmcp-toast', () => {
         el.show({ message: 'Payment received', variant: 'success', duration: 0 });
 
         const result = await agent.call('read_notifications');
-        expect(result.content[0]!.text).to.contain('Payment received');
-        expect(result.content[0]!.text).to.contain('success');
+        expect(result.message).to.contain('Payment received');
+        expect(result.message).to.contain('success');
       } finally {
       }
     });
@@ -123,8 +123,8 @@ describe('wmcp-toast', () => {
         el.dismiss(id);
 
         const result = await agent.call('read_notifications');
-        expect(result.content[0]!.text).to.contain('Recently shown');
-        expect(result.content[0]!.text).to.contain('Export ready');
+        expect(result.message).to.contain('Recently shown');
+        expect(result.message).to.contain('Export ready');
       } finally {
       }
     });
@@ -135,7 +135,7 @@ describe('wmcp-toast', () => {
         const el = await fixture<WmcpToast>(html`<wmcp-toast expose></wmcp-toast>`);
         await el.updateComplete;
         const result = await agent.call('read_notifications');
-        expect(result.content[0]!.text).to.contain('No notifications');
+        expect(result.message).to.contain('No notifications');
       } finally {
       }
     });

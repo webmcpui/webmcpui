@@ -61,7 +61,7 @@ The tool takes the tab to switch to, constrained to the enabled values:
 }
 ```
 
-The `enum` tracks the live tabs, and the result reports which tab is now active — so an agent can read the state it just set. Switching to an unknown or disabled tab returns an error result.
+The `enum` tracks the live tabs, and the result's `active` field reports which tab is now active — so an agent can read the state it just set. Switching to an unknown or disabled tab returns `ok: false` with an `error`.
 
 ## Theming
 

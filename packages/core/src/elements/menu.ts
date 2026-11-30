@@ -8,7 +8,13 @@ import {
 import { property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { WmcpAction } from './action.js';
-import type { JSONSchema, WebMCPToolResult } from '@webmcpui/webmcp';
+import type { JSONSchema } from '@webmcpui/webmcp';
+import {
+  toolFailed,
+  toolOk,
+  toolResultSchema,
+  type WmcpToolResult,
+} from '../tool-result.js';
 
 /** A single selectable item in a `<wmcp-menu>`. */
 export interface WmcpMenuItem {
@@ -208,37 +214,32 @@ export class WmcpMenu extends WmcpAction {
     };
   }
 
-  protected override executeTool(args: Record<string, unknown>): WebMCPToolResult {
+  protected override toolOutputSchema(): JSONSchema {
+    return toolResultSchema({
+      selected: {
+        type: 'string',
+        description: 'The value of the item that was selected.',
+      },
+    });
+  }
+
+  protected override executeTool(args: Record<string, unknown>): WmcpToolResult {
     const value = args.item == null ? '' : String(args.item);
     const item = this.resolvedItems.find((i) => i.value === value);
     if (!item) {
-      return {
-        content: [
-          {
-            type: 'text',
-            text: `No item "${value}" in the "${this.actionNoun}" menu.`,
-          },
-        ],
-        isError: true,
-      };
+      return toolFailed(`No item "${value}" in the "${this.actionNoun}" menu.`, {
+        error: 'Unknown item.',
+      });
     }
     if (item.disabled) {
-      return {
-        content: [
-          { type: 'text', text: `The "${item.label}" item is disabled.` },
-        ],
-        isError: true,
-      };
+      return toolFailed(`The "${item.label}" item is disabled.`, {
+        error: 'Item is disabled.',
+      });
     }
     this.selectItem(item);
-    return {
-      content: [
-        {
-          type: 'text',
-          text: `Selected "${item.label}" from the "${this.actionNoun}" menu.`,
-        },
-      ],
-    };
+    return toolOk(`Selected "${item.label}" from the "${this.actionNoun}" menu.`, {
+      selected: item.value,
+    });
   }
 
   // --- Item model ---------------------------------------------------------

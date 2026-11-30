@@ -85,6 +85,14 @@ export {
   type WebMCPToolResultContent,
 } from '@webmcpui/webmcp';
 
+// Tool results
+export {
+  toolOk,
+  toolFailed,
+  toolResultSchema,
+  type WmcpToolResult,
+} from './tool-result.js';
+
 // Standard Schema validation
 export {
   validateStandard,

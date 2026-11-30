@@ -72,7 +72,7 @@ describe('wmcp-switch', () => {
         const on = await agent.call('fill_notify', { checked: true });
         await el.updateComplete;
         expect(el.checked).to.be.true;
-        expect(on.content[0]!.text).to.contain('on');
+        expect(on.message).to.contain('on');
 
         await agent.call('fill_notify', { checked: false });
         await el.updateComplete;

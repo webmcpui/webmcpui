@@ -48,6 +48,19 @@ export class WmcpInput extends WmcpFormControl {
     return 'input';
   }
 
+  /**
+   * A `type="number"` input advertises a numeric tool argument, so validate the
+   * number, not its string form — otherwise a `z.number()` schema rejects
+   * every value the agent sends. Empty stays empty so `required` still works.
+   */
+  protected override get validationValue(): unknown {
+    if (this.type === 'number' && this.value !== '') {
+      const n = Number(this.value);
+      return Number.isNaN(n) ? this.value : n;
+    }
+    return this.value;
+  }
+
   protected override toolInputSchema(): JSONSchema {
     const valueType = this.type === 'number' ? 'number' : 'string';
     return {

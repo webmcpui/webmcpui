@@ -121,7 +121,7 @@ describe('wmcp-tabs', () => {
         await el.updateComplete;
         expect(el.active).to.equal('billing');
         expect(detail).to.deep.equal({ value: 'billing' });
-        expect(result.content[0]!.text).to.contain('Billing');
+        expect(result.message).to.contain('Billing');
       } finally {
       }
     });
@@ -138,8 +138,8 @@ describe('wmcp-tabs', () => {
         await el.updateComplete;
         await new Promise((r) => requestAnimationFrame(() => r(null)));
 
-        expect((await agent.call('switch_settings', { tab: 'nope' })).isError).to.be.true;
-        expect((await agent.call('switch_settings', { tab: 'admin' })).isError).to.be.true;
+        expect((await agent.call('switch_settings', { tab: 'nope' })).ok).to.be.false;
+        expect((await agent.call('switch_settings', { tab: 'admin' })).ok).to.be.false;
       } finally {
       }
     });

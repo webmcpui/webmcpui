@@ -130,7 +130,7 @@ describe('wmcp-checkbox', () => {
         const on = await agent.call('fill_terms', { checked: true });
         await el.updateComplete;
         expect(el.checked).to.be.true;
-        expect(on.content[0]!.text).to.contain('checked');
+        expect(on.message).to.contain('checked');
 
         await agent.call('fill_terms', { checked: false });
         await el.updateComplete;

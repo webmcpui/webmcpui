@@ -160,7 +160,7 @@ describe('wmcp-input', () => {
         await el.updateComplete;
 
         expect(el.value).to.equal('agent@webmcpui.com');
-        expect(result.content[0]!.text).to.contain('agent@webmcpui.com');
+        expect(result.message).to.contain('agent@webmcpui.com');
       } finally {
       }
     });

@@ -118,7 +118,7 @@ describe('wmcp-menu', () => {
 
         const result = await agent.call('select_actions', { item: 'duplicate' });
         expect(detail).to.deep.equal({ value: 'duplicate', label: 'Duplicate' });
-        expect(result.content[0]!.text).to.contain('Duplicate');
+        expect(result.message).to.contain('Duplicate');
       } finally {
       }
     });
@@ -136,9 +136,9 @@ describe('wmcp-menu', () => {
         await new Promise((r) => requestAnimationFrame(() => r(null)));
 
         const unknown = await agent.call('select_actions', { item: 'nope' });
-        expect(unknown.isError).to.be.true;
+        expect(unknown.ok).to.be.false;
         const disabled = await agent.call('select_actions', { item: 'delete' });
-        expect(disabled.isError).to.be.true;
+        expect(disabled.ok).to.be.false;
       } finally {
       }
     });

@@ -134,7 +134,7 @@ describe('wmcp-dialog', () => {
         await el.updateComplete;
         expect(el.open).to.be.true;
         expect(el.shadowRoot!.querySelector('dialog')!.open).to.be.true;
-        expect(result.content[0]!.text).to.contain('Opened');
+        expect(result.message).to.contain('Opened');
       } finally {
       }
     });
@@ -152,7 +152,7 @@ describe('wmcp-dialog', () => {
 
         expect(await agent.get('show_terms')).to.exist;
         const result = await agent.call('show_terms');
-        expect(result.content[0]!.text).to.contain('already open');
+        expect(result.message).to.contain('already open');
       } finally {
       }
     });

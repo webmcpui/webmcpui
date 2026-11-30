@@ -110,14 +110,14 @@ describe('agent drives a booking form', () => {
 
   it('rejects an invalid email and surfaces the zod message', async () => {
     const result = await agent.call('fill_email', { value: 'not-an-email' });
-    expect(result.isError).to.be.true;
-    expect(result.content[0]!.text).to.contain('Enter a valid email');
+    expect(result.ok).to.be.false;
+    expect(result.message).to.contain('Enter a valid email');
   });
 
   it('refuses to submit while the email is invalid, and truthfully reports nothing happened', async () => {
     const result = await agent.call('click_book');
-    expect(result.isError).to.be.true;
-    expect(result.content[0]!.text).to.contain('was not submitted');
+    expect(result.ok).to.be.false;
+    expect(result.message).to.contain('was not submitted');
     // The truthful-result contract only holds if this is actually true: no
     // `submit` event reached the form's own handler.
     expect(submitCount).to.equal(0);
@@ -127,27 +127,23 @@ describe('agent drives a booking form', () => {
     const emailResult = await agent.call('fill_email', {
       value: 'ada@example.com',
     });
-    expect(emailResult.isError, emailResult.content[0]?.text).to.not.equal(
-      true,
-    );
+    expect(emailResult.ok, emailResult.message).to.be.true;
 
     const partyResult = await agent.call('fill_party', { value: '4' });
-    expect(partyResult.isError, partyResult.content[0]?.text).to.not.equal(
-      true,
-    );
+    expect(partyResult.ok, partyResult.message).to.be.true;
     expect(partyEl.value).to.equal('4');
   });
 
   it('submits the form exactly once and reports success truthfully', async () => {
     const result = await agent.call('click_book');
-    expect(result.isError).to.not.equal(true);
-    expect(result.content[0]!.text).to.contain('submitted the form');
+    expect(result.ok).to.be.true;
+    expect(result.message).to.contain('submitted the form');
     expect(submitCount).to.equal(1);
   });
 
   it("lets the agent read the toast the submit handler raised, round-tripping its content", async () => {
     const result = await agent.call('read_notifications');
-    expect(result.content[0]!.text).to.contain('Booked');
-    expect(result.content[0]!.text).to.contain('ada@example.com');
+    expect(result.message).to.contain('Booked');
+    expect(result.message).to.contain('ada@example.com');
   });
 });

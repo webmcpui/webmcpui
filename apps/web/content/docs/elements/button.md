@@ -77,7 +77,15 @@ In every message below, `<noun>` is the button's `label`, else its trimmed text 
 | `type="reset"`, inside a form | success | `Clicked the "<noun>" button and reset the form.` |
 | `type="reset"`, not inside a form | error | `Clicked the "<noun>" button, but it is not inside a form — nothing was reset.` |
 
-"error" means the result comes back with `isError: true`, so an agent orchestrator can branch on it without parsing the message text. Note that in the "not inside a form" cases the click still runs — light-DOM `click` handlers fire as normal — only the form step is skipped.
+Results are plain objects, declared in the tool's `outputSchema`, so an agent can branch without parsing the message:
+
+```json
+{ "ok": true, "message": "Clicked the \"Book\" button and submitted the form.", "clicked": true, "submitted": true }
+```
+
+"error" means `ok: false` plus an `error` reason (`"Form failed validation."`, `"Not inside a form."`). `clicked` says whether the activation ran at all; `submitted` / `reset` say whether the form step happened. Note that in the "not inside a form" cases the click still runs — light-DOM `click` handlers fire as normal — only the form step is skipped.
+
+A `type="submit"` button registers with the spec annotation `consequentialHint: true`, telling the agent to confirm with the user before calling it. Add the `consequential` attribute to mark any other button the same way (a "Delete" button, say).
 
 ## Theming
 

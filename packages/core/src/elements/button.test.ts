@@ -145,8 +145,8 @@ describe('wmcp-button', () => {
 
         const result = await agent.call('click_go');
         expect(clicks).to.equal(1);
-        expect(result.isError).to.not.equal(true);
-        expect(result.content[0]!.text).to.contain('Go');
+        expect(result.ok).to.be.true;
+        expect(result.message).to.contain('Go');
       } finally {
       }
     });
@@ -172,8 +172,8 @@ describe('wmcp-button', () => {
 
         const result = await agent.call('click_book');
         expect(submitted).to.be.true;
-        expect(result.isError).to.not.equal(true);
-        expect(result.content[0]!.text).to.contain('submitted the form');
+        expect(result.ok).to.be.true;
+        expect(result.message).to.contain('submitted the form');
       } finally {
       }
     });
@@ -200,8 +200,8 @@ describe('wmcp-button', () => {
 
         const result = await agent.call('click_book');
         expect(submitted).to.be.false;
-        expect(result.isError).to.be.true;
-        expect(result.content[0]!.text).to.contain('was not submitted');
+        expect(result.ok).to.be.false;
+        expect(result.message).to.contain('was not submitted');
       } finally {
       }
     });
@@ -218,8 +218,8 @@ describe('wmcp-button', () => {
 
         const result = await agent.call('click_book');
         expect(clicks).to.equal(1);
-        expect(result.isError).to.be.true;
-        expect(result.content[0]!.text).to.contain('not inside a form');
+        expect(result.ok).to.be.false;
+        expect(result.message).to.contain('not inside a form');
       } finally {
       }
     });
@@ -239,8 +239,8 @@ describe('wmcp-button', () => {
 
         const result = await agent.call('click_clear');
         expect(input.value).to.equal('');
-        expect(result.isError).to.not.equal(true);
-        expect(result.content[0]!.text).to.contain('reset the form');
+        expect(result.ok).to.be.true;
+        expect(result.message).to.contain('reset the form');
       } finally {
       }
     });
@@ -257,8 +257,8 @@ describe('wmcp-button', () => {
         await el.updateComplete;
 
         const result = await agent.call('click_go');
-        expect(result.isError).to.not.equal(true);
-        expect(result.content[0]!.text).to.equal('Clicked the "Go" button.');
+        expect(result.ok).to.be.true;
+        expect(result.message).to.equal('Clicked the "Go" button.');
       } finally {
       }
     });
@@ -275,8 +275,8 @@ describe('wmcp-button', () => {
 
         const result = await agent.call('click_go');
         expect(clicks).to.equal(0);
-        expect(result.isError).to.be.true;
-        expect(result.content[0]!.text).to.contain('disabled');
+        expect(result.ok).to.be.false;
+        expect(result.message).to.contain('disabled');
       } finally {
       }
     });

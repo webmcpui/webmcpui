@@ -18,7 +18,13 @@ import {
   supportsFormAssociation,
   warnFormAssociationUnavailable,
 } from '../internals.js';
-import type { JSONSchema, WebMCPToolResult } from '@webmcpui/webmcp';
+import type { JSONSchema } from '@webmcpui/webmcp';
+import {
+  toolFailed,
+  toolOk,
+  toolResultSchema,
+  type WmcpToolResult,
+} from '../tool-result.js';
 
 /**
  * Base class for form-associated, agent-operable controls.
@@ -275,26 +281,49 @@ export abstract class WmcpFormControl extends WmcpExposable {
     return `Set the value of the "${this.label || this.name || this.controlNoun}" field.`;
   }
 
+  protected override get toolTitle(): string | undefined {
+    return this.label || undefined;
+  }
+
+  /** Result: the field, its new value, and whether it passed validation. */
+  protected override toolOutputSchema(): JSONSchema {
+    return toolResultSchema(
+      {
+        field: { type: 'string', description: 'The field that was set.' },
+        value: { type: 'string', description: 'The value the field now holds.' },
+        valid: {
+          type: 'boolean',
+          description: 'Whether the new value passed validation.',
+        },
+      },
+      ['field', 'value', 'valid'],
+    );
+  }
+
   protected override get toolReactiveProps(): readonly string[] {
     return [...super.toolReactiveProps, 'name', 'label'];
   }
 
   protected override async executeTool(
     args: Record<string, unknown>,
-  ): Promise<WebMCPToolResult> {
+    signal: AbortSignal,
+  ): Promise<WmcpToolResult> {
     const noun = this.label || this.name || this.controlNoun;
+    if (signal.aborted) {
+      return toolFailed(`The call to set "${noun}" was cancelled before it ran.`, {
+        field: noun,
+        value: this.stateDescription(),
+        valid: !this.error,
+      });
+    }
     await this.applyAgentValue(args);
-    return {
-      content: [
-        {
-          type: 'text',
-          text: this.error
-            ? `Set "${noun}" but validation failed: ${this.error}`
-            : `Set "${noun}" to "${this.stateDescription()}".`,
-        },
-      ],
-      isError: Boolean(this.error),
-    };
+    const detail = { field: noun, value: this.stateDescription(), valid: !this.error };
+    return this.error
+      ? toolFailed(`Set "${noun}" but validation failed: ${this.error}`, {
+          ...detail,
+          error: this.error,
+        })
+      : toolOk(`Set "${noun}" to "${this.stateDescription()}".`, detail);
   }
 
   /**

@@ -57,7 +57,7 @@ A no-argument **read** tool:
 { "type": "object", "properties": {} }
 ```
 
-Calling it returns the notifications currently shown — and, if none are, the ones that appeared in the last 30 seconds — so an agent that checks *after* an async toast has auto-dismissed still learns what happened.
+Calling it returns the notifications currently shown — and, if none are, the ones that appeared in the last 30 seconds — so an agent that checks *after* an async toast has auto-dismissed still learns what happened. The result is structured (`showing` count plus a `notifications` array of `{ variant, title, message, showing }`, declared in `outputSchema`) as well as summarized in `message`, and the tool carries `readOnlyHint: true` because reading changes nothing.
 
 ## Theming
 

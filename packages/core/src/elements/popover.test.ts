@@ -126,7 +126,7 @@ describe('wmcp-popover', () => {
         const result = await agent.call('open_details');
         await el.updateComplete;
         expect(el.open).to.be.true;
-        expect(result.content[0]!.text).to.contain('Opened');
+        expect(result.message).to.contain('Opened');
       } finally {
       }
     });

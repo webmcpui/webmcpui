@@ -45,6 +45,14 @@ export abstract class WmcpExposable extends LitElement {
   /** Override the generated WebMCP tool description. */
   @property({ attribute: 'tool-description' }) toolDescription = '';
 
+  /**
+   * Mark the tool as consequential (spec `consequentialHint`): calling it has
+   * a significant, real-world or hard-to-reverse effect, so the agent should
+   * confirm with the user first. Submit buttons set it by default; set it on
+   * anything else that deletes, pays, sends, or books.
+   */
+  @property({ type: Boolean, reflect: true }) consequential = false;
+
   private toolDisposer: ToolDisposer | undefined;
   private registeredSignature = '';
   private warnedToolName = '';
@@ -89,9 +97,12 @@ export abstract class WmcpExposable extends LitElement {
     return undefined;
   }
 
-  /** Spec annotations (`readOnlyHint`, `consequentialHint`, …); `undefined` to omit. */
+  /**
+   * Spec annotations (`readOnlyHint`, `consequentialHint`, …). The base sets
+   * `consequentialHint` from the `consequential` attribute; subclasses extend.
+   */
   protected toolAnnotations(): WebMCPToolAnnotations | undefined {
-    return undefined;
+    return this.consequential ? { consequentialHint: true } : undefined;
   }
 
   /**
@@ -111,7 +122,7 @@ export abstract class WmcpExposable extends LitElement {
    * their own naming inputs.
    */
   protected get toolReactiveProps(): readonly string[] {
-    return ['expose', 'toolName', 'toolDescription'];
+    return ['expose', 'toolName', 'toolDescription', 'consequential'];
   }
 
   override connectedCallback(): void {

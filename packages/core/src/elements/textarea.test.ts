@@ -111,7 +111,7 @@ describe('wmcp-textarea', () => {
         await el.updateComplete;
 
         expect(el.value).to.equal('a longer agent-written bio');
-        expect(result.content[0]!.text).to.contain('a longer agent-written bio');
+        expect(result.message).to.contain('a longer agent-written bio');
       } finally {
       }
     });

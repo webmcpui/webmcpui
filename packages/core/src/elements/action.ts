@@ -1,6 +1,6 @@
 import { property } from 'lit/decorators.js';
 import { WmcpExposable } from './exposable.js';
-import type { WebMCPToolResult } from '@webmcpui/webmcp';
+import type { WmcpToolResult } from '../tool-result.js';
 
 /**
  * Base class for agent-operable *action* elements.
@@ -50,6 +50,10 @@ export abstract class WmcpAction extends WmcpExposable {
     return `Activate the "${this.actionNoun}".`;
   }
 
+  protected override get toolTitle(): string | undefined {
+    return this.label || undefined;
+  }
+
   protected override get toolReactiveProps(): readonly string[] {
     return [...super.toolReactiveProps, 'name', 'label'];
   }
@@ -60,5 +64,6 @@ export abstract class WmcpAction extends WmcpExposable {
    */
   protected abstract override executeTool(
     args: Record<string, unknown>,
-  ): WebMCPToolResult | Promise<WebMCPToolResult>;
+    signal: AbortSignal,
+  ): WmcpToolResult | Promise<WmcpToolResult>;
 }

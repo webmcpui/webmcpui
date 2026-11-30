@@ -8,7 +8,8 @@ import {
 import { property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { WmcpExposable } from './exposable.js';
-import type { WebMCPToolResult } from '@webmcpui/webmcp';
+import type { JSONSchema, WebMCPToolAnnotations } from '@webmcpui/webmcp';
+import { toolOk, toolResultSchema, type WmcpToolResult } from '../tool-result.js';
 
 /** A toast's severity, used for styling and the agent-readable summary. */
 export type WmcpToastVariant = 'info' | 'success' | 'warning' | 'error';
@@ -234,38 +235,76 @@ export class WmcpToast extends WmcpExposable {
     return [...super.toolReactiveProps, 'name'];
   }
 
-  protected override executeTool(): WebMCPToolResult {
+  protected override get toolTitle(): string | undefined {
+    return this.label || 'Notifications';
+  }
+
+  /** Reading notifications changes nothing. */
+  protected override toolAnnotations(): WebMCPToolAnnotations | undefined {
+    return { readOnlyHint: true, ...(this.consequential ? { consequentialHint: true } : {}) };
+  }
+
+  protected override toolOutputSchema(): JSONSchema {
+    return toolResultSchema(
+      {
+        showing: {
+          type: 'integer',
+          description: 'How many notifications are on screen right now.',
+        },
+        notifications: {
+          type: 'array',
+          description:
+            'Notifications on screen, or if none, those shown in the last few seconds.',
+          items: {
+            type: 'object',
+            properties: {
+              variant: { type: 'string', enum: ['info', 'success', 'warning', 'error'] },
+              title: { type: 'string' },
+              message: { type: 'string' },
+              showing: {
+                type: 'boolean',
+                description: 'true if still on screen, false if recently dismissed.',
+              },
+            },
+            required: ['variant', 'message', 'showing'],
+          },
+        },
+      },
+      ['showing', 'notifications'],
+    );
+  }
+
+  protected override executeTool(): WmcpToolResult {
     const describe = (t: ToastRecord) =>
       `[${t.variant}] ${t.title ? `${t.title}: ` : ''}${t.message}`;
+    const record = (t: ToastRecord, showing: boolean) => ({
+      variant: t.variant,
+      ...(t.title ? { title: t.title } : {}),
+      message: t.message,
+      showing,
+    });
 
     if (this.toasts.length > 0) {
-      return {
-        content: [
-          {
-            type: 'text',
-            text:
-              `${this.toasts.length} notification(s) showing:\n` +
-              this.toasts.map(describe).join('\n'),
-          },
-        ],
-      };
+      return toolOk(
+        `${this.toasts.length} notification(s) showing:\n` +
+          this.toasts.map(describe).join('\n'),
+        {
+          showing: this.toasts.length,
+          notifications: this.toasts.map((t) => record(t, true)),
+        },
+      );
     }
 
     const cutoff = Date.now() - RECENT_WINDOW_MS;
     const recent = this.recent.filter((t) => t.shownAt >= cutoff);
     if (recent.length > 0) {
-      return {
-        content: [
-          {
-            type: 'text',
-            text:
-              'No notifications are showing now. Recently shown:\n' +
-              recent.map(describe).join('\n'),
-          },
-        ],
-      };
+      return toolOk(
+        'No notifications are showing now. Recently shown:\n' +
+          recent.map(describe).join('\n'),
+        { showing: 0, notifications: recent.map((t) => record(t, false)) },
+      );
     }
-    return { content: [{ type: 'text', text: 'No notifications.' }] };
+    return toolOk('No notifications.', { showing: 0, notifications: [] });
   }
 
   // --- Render -------------------------------------------------------------
