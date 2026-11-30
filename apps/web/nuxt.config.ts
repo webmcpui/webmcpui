@@ -14,6 +14,14 @@ const GOOGLE_SITE_VERIFICATION = '';
 const isProdBuild = process.env.NODE_ENV === 'production';
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
+/**
+ * WebMCP origin-trial tokens (see app.head.meta below).
+ * - Chrome, https://webmcpui.com (+ subdomains), expires 2027-03-30
+ */
+const ORIGIN_TRIAL_TOKENS = [
+  'Agpq2qx4bPSK2E+mZoxRMM/rigXkxH/67UGcVDGt1C7XMkxkDg/54todf16iGx/JzDyLpYc0ahUeGtl/qAQHiQ8AAABfeyJvcmlnaW4iOiJodHRwczovL3dlYm1jcHVpLmNvbTo0NDMiLCJmZWF0dXJlIjoiV2ViTUNQIiwiZXhwaXJ5IjoxODA2MzY0ODAwLCJpc1N1YmRvbWFpbiI6dHJ1ZX0=',
+];
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',
   devtools: { enabled: true },
@@ -91,6 +99,17 @@ export default defineNuxtConfig({
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+
+        // WebMCP origin-trial tokens: one <meta http-equiv="origin-trial"> per
+        // token. A browser uses the first token valid for its origin and
+        // ignores the rest, so every origin's token can ship on every page.
+        // Tokens are public by design (they bind a feature to an origin and an
+        // expiry, nothing secret). Renew at developer.chrome.com/origintrials
+        // and developer.microsoft.com/microsoft-edge/origin-trials.
+        ...ORIGIN_TRIAL_TOKENS.map((content) => ({
+          'http-equiv': 'origin-trial',
+          content,
+        })),
         {
           name: 'description',
           content:
