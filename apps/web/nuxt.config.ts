@@ -14,6 +14,20 @@ const GOOGLE_SITE_VERIFICATION = '';
 const isProdBuild = process.env.NODE_ENV === 'production';
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
+/**
+ * WebMCP origin-trial tokens (see app.head.meta below).
+ * - Chrome, https://webmcpui.com (+ subdomains), expires 2027-03-30
+ * - Chrome, https://webmcpui.pages.dev (+ subdomains: PR previews), expires 2027-03-30
+ * - Edge, https://webmcpui.com (+ subdomains), expires 2027-01-14
+ * - Edge, https://webmcpui.pages.dev (+ subdomains: PR previews), expires 2027-01-14
+ */
+const ORIGIN_TRIAL_TOKENS = [
+  'Agpq2qx4bPSK2E+mZoxRMM/rigXkxH/67UGcVDGt1C7XMkxkDg/54todf16iGx/JzDyLpYc0ahUeGtl/qAQHiQ8AAABfeyJvcmlnaW4iOiJodHRwczovL3dlYm1jcHVpLmNvbTo0NDMiLCJmZWF0dXJlIjoiV2ViTUNQIiwiZXhwaXJ5IjoxODA2MzY0ODAwLCJpc1N1YmRvbWFpbiI6dHJ1ZX0=',
+  'Ar8pDtBg5aojOl6ikszObS87VQck2wNI2wvkAjX+Ba3pJe+Uou52Y2Wio6Vp2CFUuPo+3m1cOZewkt2TAmmD+gwAAABleyJvcmlnaW4iOiJodHRwczovL3dlYm1jcHVpLnBhZ2VzLmRldjo0NDMiLCJmZWF0dXJlIjoiV2ViTUNQIiwiZXhwaXJ5IjoxODA2MzY0ODAwLCJpc1N1YmRvbWFpbiI6dHJ1ZX0=',
+  'A5YyxfLgv+4SY8dOnQPhG+HUdFvnWjbokGHiynSWK8++39VJAYsD+2Te9yGVJVwIhSg3FnkbmXO87Xh35+jMJqkAAABfeyJvcmlnaW4iOiJodHRwczovL3dlYm1jcHVpLmNvbTo0NDMiLCJmZWF0dXJlIjoiV2ViTUNQIiwiZXhwaXJ5IjoxNzk5OTU2OTQwLCJpc1N1YmRvbWFpbiI6dHJ1ZX0=',
+  'AyjveduGHhBtKN5EBbLFHZpbLczxdUGc29d4vGSurjtgH5YXnIH7wFvLszx+k29I/rk8RryUGYDDHgXPpg1JZSAAAABleyJvcmlnaW4iOiJodHRwczovL3dlYm1jcHVpLnBhZ2VzLmRldjo0NDMiLCJmZWF0dXJlIjoiV2ViTUNQIiwiZXhwaXJ5IjoxNzk5OTU3MDY4LCJpc1N1YmRvbWFpbiI6dHJ1ZX0=',
+];
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',
   devtools: { enabled: true },
@@ -91,6 +105,17 @@ export default defineNuxtConfig({
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+
+        // WebMCP origin-trial tokens: one <meta http-equiv="origin-trial"> per
+        // token. A browser uses the first token valid for its origin and
+        // ignores the rest, so every origin's token can ship on every page.
+        // Tokens are public by design (they bind a feature to an origin and an
+        // expiry, nothing secret). Renew at developer.chrome.com/origintrials
+        // and developer.microsoft.com/microsoft-edge/origin-trials.
+        ...ORIGIN_TRIAL_TOKENS.map((content) => ({
+          'http-equiv': 'origin-trial',
+          content,
+        })),
         {
           name: 'description',
           content:
