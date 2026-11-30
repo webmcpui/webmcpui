@@ -59,6 +59,7 @@ export {
   type WmcpToastOptions,
 } from './elements/toast.js';
 export { WmcpSwitch } from './elements/switch.js';
+export { WmcpForm } from './elements/form.js';
 export { WmcpBadge, type WmcpBadgeVariant } from './elements/badge.js';
 export { WmcpSeparator } from './elements/separator.js';
 export { WmcpTooltip } from './elements/tooltip.js';
@@ -88,6 +89,20 @@ export {
   type WebMCPToolResult,
   type WebMCPToolResultContent,
 } from '@webmcpui/webmcp';
+
+// Form-level tools (declarative-API polyfill)
+export {
+  exposeForm,
+  observeDeclarativeForms,
+  formInputSchema,
+  formToolDefinition,
+  runFormTool,
+  hasNativeDeclarativeForms,
+  formToolOutputSchema,
+  type FormToolOptions,
+  type FormToolResult,
+  type FormField,
+} from '@webmcpui/webmcp/forms';
 
 // Tool results
 export {

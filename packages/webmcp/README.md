@@ -76,4 +76,40 @@ dispose();
 Pair it with [`@w3c/webmcp-polyfill`](https://github.com/w3c-oss/webmcp-polyfill)
 to run tools on browsers without a native host.
 
+## Forms: `@webmcpui/webmcp/forms`
+
+A polyfill for Chrome's **declarative** form API on top of the imperative one.
+It reads the same attributes Chrome reads, synthesizes the same kind of schema
+(one property per control `name`, `required[]`, `<select>` → `enum` +
+`anyOf { const, title }`, descriptions from `toolparamdescription` → `<label>`
+→ `aria-description`), fills the controls when the agent calls, and either
+focuses the submit button for the user or submits with `toolautosubmit`. It
+steps aside when the browser implements the declarative API natively.
+
+```ts
+import { exposeForm, observeDeclarativeForms } from '@webmcpui/webmcp/forms';
+
+// One form:
+const dispose = exposeForm(document.querySelector('form#support')!);
+
+// Every <form toolname tooldescription> in the document, kept in sync:
+const stop = observeDeclarativeForms();
+```
+
+- **`exposeForm(form, options?)`** — register one form as a tool; `options`
+  override `name`, `description`, `autoSubmit`, add `title`/`annotations`/
+  `exposedTo`, or `describeControl` a control yourself.
+- **`observeDeclarativeForms(root?, options?)`** — expose every annotated form
+  under `root`, re-expose on change, unregister on removal.
+- **`formInputSchema(form)`**, **`formToolDefinition(form)`**,
+  **`runFormTool(form, input)`**, **`formToolOutputSchema`**,
+  **`hasNativeDeclarativeForms()`** — the pieces, for custom hosts.
+
+While a form tool runs, the form carries a `tool-form-active` attribute (its
+submit button `tool-submit-active`) and dispatches `wmcp-tool-call` /
+`wmcp-tool-result`. Native-only, not polyfilled: `SubmitEvent.agentInvoked`,
+`SubmitEvent.respondWith()`, and the `:tool-form-active` pseudo-classes. Any
+control can take part by implementing `toolParameterSchema()`,
+`applyToolParameter(value)` and `validationMessage` (webmcpui's controls do).
+
 Part of [webmcpui](https://webmcpui.com). MIT licensed.

@@ -357,6 +357,41 @@ export abstract class WmcpFormControl extends WmcpExposable {
     };
   }
 
+  /**
+   * Which input property this control's tool takes (`value`, or `checked` for
+   * boolean controls). Drives {@link toolParameterSchema} and
+   * {@link applyToolParameter}.
+   */
+  protected get toolParameterKey(): string {
+    return 'value';
+  }
+
+  /**
+   * The JSON Schema of this control's single tool parameter — the protocol a
+   * form-level tool (`<wmcp-form>`, `exposeForm()` from
+   * `@webmcpui/webmcp/forms`) uses to fold the control into one form schema.
+   */
+  toolParameterSchema(): JSONSchema {
+    const properties = this.toolInputSchema().properties as Record<string, JSONSchema>;
+    return properties[this.toolParameterKey] ?? { type: 'string' };
+  }
+
+  /**
+   * Apply a single tool-parameter value, as a form-level tool would: the same
+   * validate-and-announce path as a direct call to this control's own tool.
+   */
+  async applyToolParameter(value: unknown): Promise<void> {
+    await this.applyAgentValue({ [this.toolParameterKey]: value });
+  }
+
+  /** The current validation message, or `''` when valid (mirrors native controls). */
+  get validationMessage(): string {
+    if (this.internals && this.formAssociationAvailable) {
+      return this.internals.validationMessage;
+    }
+    return this.error;
+  }
+
   /** Apply a value as if a user typed it: update, validate, announce. */
   async setValueFromAgent(value: string): Promise<void> {
     this.value = value;

@@ -36,6 +36,11 @@ A layered kit, so you take only what you want:
   design tokens, docs site with live demos and `llms.txt`.
 - **`@webmcpui/webmcp`** — the imperative exposure layer as a standalone,
   Lit-free package, so anyone can register agent tools without the components.
+- **Form-level tools** — `<wmcp-form>` and the Lit-free `exposeForm()` /
+  `observeDeclarativeForms()` in `@webmcpui/webmcp/forms`: Chrome's declarative
+  form vocabulary (`toolname`, `tooldescription`, `toolparamdescription`,
+  `toolautosubmit`) polyfilled on top of the imperative API, stepping aside
+  where the browser has native support.
 - **Standards alignment** — a 0.5.0 that matches the current spec
   (`document.modelContext` only, Promise-aware registration, plain-object
   results with `outputSchema`, `title`/annotations, a test host built on the
@@ -61,8 +66,8 @@ A layered kit, so you take only what you want:
   [`docs/webmcp-gap-analysis.md`](./docs/webmcp-gap-analysis.md) for the
   current gap list and the decision lens in
   [`docs/open-decisions.md`](./docs/open-decisions.md). The declarative form
-  API left the spec in Oct 2026 but still ships in Chrome's trial; a
-  Lit-free `exposeForm()` polyfill for it is planned.
+  API left the spec in Oct 2026 but still ships in Chrome's trial; we polyfill
+  it (`@webmcpui/webmcp/forms`) and will track wherever it lands next.
 
 ## How to influence it
 

@@ -121,6 +121,10 @@ export class WmcpSwitch extends WmcpFormControl {
     return 'Please turn this on.';
   }
 
+  protected override get toolParameterKey(): string {
+    return 'checked';
+  }
+
   protected override toolInputSchema(): JSONSchema {
     return {
       type: 'object',
