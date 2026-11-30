@@ -65,16 +65,16 @@ describe('wmcp-switch', () => {
         );
         await el.updateComplete;
 
-        const tool = await agent.get('fill_notify');
+        const tool = await agent.get('fill-notify');
         expect(tool).to.exist;
         expect((tool!.inputSchema as any).properties.checked.type).to.equal('boolean');
 
-        const on = await agent.call('fill_notify', { checked: true });
+        const on = await agent.call('fill-notify', { checked: true });
         await el.updateComplete;
         expect(el.checked).to.be.true;
         expect(on.message).to.contain('on');
 
-        await agent.call('fill_notify', { checked: false });
+        await agent.call('fill-notify', { checked: false });
         await el.updateComplete;
         expect(el.checked).to.be.false;
       } finally {

@@ -9,7 +9,7 @@ order: 6
 
 # `<wmcp-toast>`
 
-A notification region — and the one component whose agent surface is **perceiving**, not actuating. Page code throws toasts the way it always has, and they announce to screen readers via an `aria-live` region. When `expose` is set, those very same notifications become readable by an agent through a `read_<name>` tool: the machine-readable twin of the `aria-live` announcement.
+A notification region — and the one component whose agent surface is **perceiving**, not actuating. Page code throws toasts the way it always has, and they announce to screen readers via an `aria-live` region. When `expose` is set, those very same notifications become readable by an agent through a `read-<name>` tool: the machine-readable twin of the `aria-live` announcement.
 
 That's the right shape because the agent's job isn't to *post* toasts — it has its own channel for that — it's to *notice* them. A toast is often the only signal of an outcome ("Payment declined", an async "Export ready"), so an agent acting on the user's behalf reads the toasts rather than creating them. It extends `WmcpExposable` directly, not the action base, because the tool reports state instead of triggering anything.
 
@@ -45,7 +45,7 @@ document.querySelector('wmcp-toast').show({
 | --- | --- | --- | --- |
 | `placement` | `string` | `bottom-right` | Corner the toasts stack in (`bottom-right`, `bottom-left`, `top-right`, `top-left`). |
 | `duration` | `number` | `5000` | Default auto-dismiss for `show()` calls without their own. |
-| `name` | `string` | — | Identifier for the default tool name (`read_<name>`, else `read_notifications`). |
+| `name` | `string` | — | Identifier for the default tool name (`read-<name>`, else `read-notifications`). |
 | `expose` | `boolean` | `false` | Register the [WebMCP](/docs/webmcp) read tool. |
 | `tool-name` / `tool-description` | `string` | — | Override the generated tool name / description. |
 

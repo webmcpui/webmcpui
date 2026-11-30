@@ -2,7 +2,7 @@
 import { installFakeAgent, type FakeAgent } from '@webmcpui/core/testing';
 
 // A real, end-to-end demo: we install the fake WebMCP host BEFORE the live
-// <wmcp-input expose> mounts, so the element registers its `fill_email` tool
+// <wmcp-input expose> mounts, so the element registers its `fill-email` tool
 // with us. The "Run agent" button then calls that tool exactly as an agent
 // would — and you watch the live field fill itself.
 
@@ -23,7 +23,7 @@ const SAMPLES = [
 let sample = 0;
 
 function refreshTool() {
-  const t = agent?.get('fill_email');
+  const t = agent?.get('fill-email');
   if (t) {
     tool.value = {
       name: t.name,
@@ -37,10 +37,10 @@ async function runAgent() {
   if (!agent || running.value) return;
   running.value = true;
   const value = SAMPLES[sample++ % SAMPLES.length]!;
-  log.value = [{ role: 'agent', text: `call fill_email({ value: "${value}" })` }];
+  log.value = [{ role: 'agent', text: `call fill-email({ value: "${value}" })` }];
   try {
-    const result = await agent.call('fill_email', { value });
-    const text = result.content.map((c) => c.text).join(' ');
+    const result = await agent.call('fill-email', { value });
+    const text = describeToolResult(result);
     log.value.push({ role: 'tool', text });
   } catch (err) {
     log.value.push({ role: 'tool', text: String(err) });

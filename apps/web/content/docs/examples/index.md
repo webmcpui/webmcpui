@@ -17,14 +17,14 @@ Every demo runs a simulated agent (`installFakeAgent()` from `@webmcpui/core/tes
 
 The examples deliberately mix both ways of exposing capability:
 
-- **Element tools** — a `<wmcp-input expose>` registers `fill_<name>`, a `<wmcp-tabs expose>` registers `switch_<name>`, and so on. One control, one tool, zero extra code.
+- **Element tools** — a `<wmcp-input expose>` registers `fill-<name>`, a `<wmcp-tabs expose>` registers `switch-<name>`, and so on. One control, one tool, zero extra code.
 - **Page tools** — dynamic collections like a cart or a task list aren't a single control, so the page registers its own tools with `exposeTool()` from `@webmcpui/core`:
 
 ```ts
 import { exposeTool } from '@webmcpui/core';
 
 const dispose = exposeTool({
-  name: 'add_to_cart',
+  name: 'add-to-cart',
   description: 'Add an item to the grocery cart.',
   inputSchema: {
     type: 'object',
@@ -33,7 +33,7 @@ const dispose = exposeTool({
   },
   execute: ({ item, quantity }) => {
     cart.push({ item, quantity });
-    return { content: [{ type: 'text', text: `Added ${quantity} ${item}.` }] };
+    return { ok: true, message: `Added ${quantity} ${item}.` };
   },
 });
 ```
@@ -44,7 +44,7 @@ Both are feature-detected no-ops when no agent host is present.
 
 | Example | Flavor | What the agent does |
 | --- | --- | --- |
-| [Recipe → grocery cart](/docs/examples/recipe-cart) | Everyday | Parses a pasted recipe and fills the cart, one `add_to_cart` at a time |
+| [Recipe → grocery cart](/docs/examples/recipe-cart) | Everyday | Parses a pasted recipe and fills the cart, one `add-to-cart` at a time |
 | [Restaurant booking](/docs/examples/restaurant-booking) | Everyday | Turns one sentence into three filled selects and a confirm dialog |
 | [Brain-dump → to-dos](/docs/examples/brain-dump) | Everyday | Splits a rambling paragraph into prioritized tasks |
 | [Email → CRM lead](/docs/examples/crm-lead) | Business | Extracts contact, company, budget, and need from a messy email |

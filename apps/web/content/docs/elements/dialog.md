@@ -33,7 +33,7 @@ That asymmetry is the point. An agent can ask for attention; the irreversible co
 | `modal` | `boolean` | `true` | Open as a focus-trapping modal with a backdrop. Set `false` for a non-modal dialog. |
 | `static-backdrop` | `boolean` | `false` | Keep the dialog open when the backdrop is clicked. |
 | `label` | `string` | — | Accessible name for the dialog, and the noun in the default tool description. |
-| `name` | `string` | — | Identifier used for the default tool name (`open_<name>`). |
+| `name` | `string` | — | Identifier used for the default tool name (`open-<name>`). |
 | `expose` | `boolean` | `false` | Register a [WebMCP tool](/docs/webmcp) that opens this dialog. |
 | `tool-name` | `string` | — | Override the generated tool name. |
 | `tool-description` | `string` | — | Override the generated tool description. |

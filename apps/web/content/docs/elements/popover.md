@@ -12,7 +12,7 @@ order: 5
 A non-modal, anchored floating panel — the sibling of the [dialog](/docs/elements/dialog) (modal) and the [menu](/docs/elements/menu) (action list). It uses the same native Popover API + CSS anchor positioning as the menu (top layer, light-dismiss, Escape), but its content is arbitrary. The exposed action is **open**: the agent surfaces the panel, and closing stays a light-dismiss or human step — the same consent posture as the dialog.
 
 ```html
-<wmcp-popover name="account_menu" label="Account ▾" expose>
+<wmcp-popover name="account-menu" label="Account ▾" expose>
   <p>Signed in as Ada</p>
 </wmcp-popover>
 ```
@@ -42,7 +42,7 @@ The trigger content comes from the `trigger` slot (falling back to `label`); the
 | `placement` | `string` | `bottom` | `top`, `bottom`, `left`, or `right` of the trigger. |
 | `trigger` | `string` | `click` | `click` (interactive popover) or `hover` (tooltip). |
 | `label` | `string` | — | Trigger text (when no `trigger` slot) and the panel's accessible name. |
-| `name` | `string` | — | Identifier used for the default tool name (`open_<name>`). |
+| `name` | `string` | — | Identifier used for the default tool name (`open-<name>`). |
 | `expose` | `boolean` | `false` | Register a [WebMCP tool](/docs/webmcp) that opens the panel. |
 | `tool-name` | `string` | — | Override the generated tool name. |
 | `tool-description` | `string` | — | Override the generated tool description. |

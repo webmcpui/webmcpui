@@ -21,25 +21,36 @@ pnpm add @webmcpui/webmcp
 ## Use
 
 ```ts
-import { exposeTool, isWebMCPAvailable } from '@webmcpui/webmcp';
+import { exposeTool } from '@webmcpui/webmcp';
 
 const dispose = exposeTool({
-  name: 'book_appointment',
+  name: 'book-appointment',
+  title: 'Book appointment',
   description: 'Book the currently selected appointment slot.',
   inputSchema: {
     type: 'object',
-    properties: { slot: { type: 'string' } },
+    properties: { slot: { type: 'string', description: 'Slot id.' } },
     required: ['slot'],
   },
-  async execute(args) {
-    const slot = String(args.slot);
-    const ok = await book(slot);
-    return {
-      content: [{ type: 'text', text: ok ? `Booked ${slot}.` : 'Slot taken.' }],
-      isError: !ok,
-    };
+  outputSchema: {
+    type: 'object',
+    properties: { ok: { type: 'boolean' }, message: { type: 'string' } },
+    required: ['ok', 'message'],
+  },
+  annotations: { consequentialHint: true },
+  async execute(input, { signal }) {
+    const slot = String(input.slot);
+    const ok = await book(slot, { signal });
+    // Any JSON-serializable value; the host stringifies it for the agent.
+    // Report refusals as values — a rejected execute reaches the agent only
+    // as a bare OperationError, with the message dropped.
+    return ok
+      ? { ok: true, message: `Booked ${slot}.` }
+      : { ok: false, message: 'Slot taken.' };
   },
 });
+
+await dispose.ready; // true once the host accepted it, false if not (never rejects)
 
 // Later — unregister the tool:
 dispose();
@@ -47,11 +58,22 @@ dispose();
 
 ## API
 
-- **`exposeTool(definition): ToolDisposer`** — registers a tool with the page's
-  WebMCP host (no-op returning a no-op disposer when none is present). Warns in
-  dev on duplicate tool names.
-- **`isWebMCPAvailable(): boolean`** — whether a WebMCP host exists on this page.
-- **Types** — `WebMCPToolDefinition`, `WebMCPToolResult`,
-  `WebMCPToolResultContent`, `JSONSchema`, `ToolDisposer`.
+- **`exposeTool(definition, options?): ToolDisposer`** — registers a tool with
+  the page's WebMCP host; a no-op returning a no-op disposer when none is
+  present. Sanitizes the name to the spec's `[A-Za-z0-9_.-]{1,128}`, handles
+  `registerTool()`'s promise (a host rejection becomes a dev warning naming the
+  `DOMException`), and unregisters through the spec's `AbortSignal`. `options.exposedTo`
+  lists cross-origin callers. The disposer carries `ready: Promise<boolean>`.
+- **`isWebMCPAvailable(): boolean`** / **`getModelContext()`** — whether a host
+  exists, and the `ModelContext` itself.
+- **`whenToolsReady(promise): boolean`** — spec `waitForToolsUntil()`: tell an
+  agent that snapshots tools on load to wait for your registrations.
+- **`sanitizeToolName(name)`** / **`isValidToolName(name)`**.
+- **Types** — `WebMCPToolDefinition`, `WebMCPToolAnnotations`, `JSONSchema`,
+  `ToolDisposer`, `ExposeToolOptions`, and the spec namespace `WebMCP` from
+  [`webmcp-types`](https://github.com/webmachinelearning/webmcp-types).
+
+Pair it with [`@w3c/webmcp-polyfill`](https://github.com/w3c-oss/webmcp-polyfill)
+to run tools on browsers without a native host.
 
 Part of [webmcpui](https://webmcpui.com). MIT licensed.

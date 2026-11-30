@@ -18,7 +18,7 @@ function onSelect(e: Event) {
 }
 
 function refreshTool() {
-  const t = agent?.get('select_row_action');
+  const t = agent?.get('select-row-action');
   if (t) tool.value = { name: t.name, description: t.description, schema: t.inputSchema };
 }
 
@@ -38,9 +38,9 @@ async function runAgent() {
   if (!agent || running.value) return;
   running.value = true;
   const item = PICKS[next++ % PICKS.length]!;
-  log.value = [{ role: 'agent', text: `call select_row_action({ item: "${item}" })` }];
+  log.value = [{ role: 'agent', text: `call select-row-action({ item: "${item}" })` }];
   try {
-    const result = await agent.call('select_row_action', { item });
+    const result = await agent.call('select-row-action', { item });
     log.value.push({ role: 'tool', text: describeToolResult(result) });
   } catch (err) {
     log.value.push({ role: 'tool', text: String(err) });
@@ -68,7 +68,7 @@ onBeforeUnmount(() => agent?.restore());
   >
     <template #page>
       <div class="flex flex-col items-start gap-4">
-        <wmcp-menu name="row_action" label="Row actions" expose @select="onSelect">
+        <wmcp-menu name="row-action" label="Row actions" expose @select="onSelect">
           <option value="duplicate">Duplicate</option>
           <option value="archive">Archive</option>
           <option value="delete">Delete</option>

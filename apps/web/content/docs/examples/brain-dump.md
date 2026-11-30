@@ -18,9 +18,9 @@ Monday morning, everything's in your head, none of it is in your task app. Paste
 
 | Tool | Kind | What it does |
 | --- | --- | --- |
-| `add_task` | Page (`exposeTool`) | Adds `{ title, priority }` to the list |
+| `add-task` | Page (`exposeTool`) | Adds `{ title, priority }` to the list |
 | `complete_task` | Page (`exposeTool`) | Checks a task off by title |
-| `read_tasks` | Page (`exposeTool`) | Returns the list with priorities and status |
+| `read-tasks` | Page (`exposeTool`) | Returns the list with priorities and status |
 
 ## How it works
 
@@ -28,7 +28,7 @@ The task list is a dynamic collection, so its tools are page-level — the same 
 
 ```ts
 exposeTool({
-  name: 'add_task',
+  name: 'add-task',
   description: 'Add a task to the to-do list with a priority.',
   inputSchema: {
     type: 'object',
@@ -40,9 +40,9 @@ exposeTool({
   },
   execute: ({ title, priority }) => {
     tasks.push({ title, priority: priority ?? 'medium', done: false });
-    return { content: [{ type: 'text', text: `Added "${title}".` }] };
+    return { ok: true, message: `Added "${title}".` };
   },
 });
 ```
 
-The checkboxes in the list are ordinary `<wmcp-checkbox>` elements the human clicks — they're deliberately **not** exposed. Rule of thumb: expose the *stable capability* ("add a task"), not every transient row the capability produces. Tool names are page-global, and a list of twenty tasks shouldn't mean twenty `fill_task-…` tools crowding the agent's context.
+The checkboxes in the list are ordinary `<wmcp-checkbox>` elements the human clicks — they're deliberately **not** exposed. Rule of thumb: expose the *stable capability* ("add a task"), not every transient row the capability produces. Tool names are page-global, and a list of twenty tasks shouldn't mean twenty `fill-task-…` tools crowding the agent's context.

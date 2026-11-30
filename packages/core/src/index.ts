@@ -33,7 +33,11 @@ export {
   WmcpRadioGroup,
   type WmcpRadioOption,
 } from './elements/radio.js';
-export { WmcpExposable } from './elements/exposable.js';
+export {
+  WmcpExposable,
+  TOOL_NAME_SEPARATOR,
+  joinToolName,
+} from './elements/exposable.js';
 export { WmcpAction } from './elements/action.js';
 export {
   WmcpButton,

@@ -18,7 +18,7 @@ defineOnce(WmcpButton.tagName, WmcpButton);
  * import '@webmcpui/tokens/css';
  *
  * <Button variant="primary" onClick={save}>Save</Button>
- * <Button expose toolName="book_appointment">Book</Button>
+ * <Button expose toolName="book-appointment">Book</Button>
  * ```
  */
 export const Button = createComponent({

@@ -152,9 +152,9 @@ describe('wmcp-input', () => {
         );
         await el.updateComplete;
 
-        expect((await agent.tools()).map((t) => t.name)).to.include('fill_email');
+        expect((await agent.tools()).map((t) => t.name)).to.include('fill-email');
 
-        const result = await agent.call('fill_email', {
+        const result = await agent.call('fill-email', {
           value: 'agent@webmcpui.com',
         });
         await el.updateComplete;

@@ -40,7 +40,7 @@ The active panel is shown; the rest get `hidden`. Keyboard follows the ARIA tabs
 | --- | --- | --- | --- |
 | `active` | `string` | first tab | The value of the active tab (reflected — the persistent state). |
 | `label` | `string` | — | Accessible name for the tablist, and the noun in the tool description. |
-| `name` | `string` | — | Identifier used for the default tool name (`switch_<name>`). |
+| `name` | `string` | — | Identifier used for the default tool name (`switch-<name>`). |
 | `expose` | `boolean` | `false` | Register a [WebMCP tool](/docs/webmcp) that switches the active tab. |
 | `tool-name` | `string` | — | Override the generated tool name. |
 | `tool-description` | `string` | — | Override the generated tool description. |

@@ -79,11 +79,11 @@ async function onSend(text: string) {
       return;
     }
     agent.note('Extracting lead details from the email.');
-    if (contact) await agent.call('fill_contact', { value: contact });
-    if (company) await agent.call('fill_company', { value: company });
-    if (budget) await agent.call('fill_budget', { value: budget });
-    if (need) await agent.call('fill_need', { value: need });
-    await agent.call('create_lead');
+    if (contact) await agent.call('fill-contact', { value: contact });
+    if (company) await agent.call('fill-company', { value: company });
+    if (budget) await agent.call('fill-budget', { value: budget });
+    if (need) await agent.call('fill-need', { value: need });
+    await agent.call('create-lead');
   });
 }
 
@@ -183,7 +183,7 @@ onBeforeUnmount(() => agent.destroy());
             variant="primary"
             expose
             name="create-lead"
-            tool-name="create_lead"
+            tool-name="create-lead"
             tool-description="Save the filled-in lead form as a new CRM lead."
             @click="createLead"
           >

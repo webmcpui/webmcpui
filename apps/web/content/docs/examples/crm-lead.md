@@ -18,11 +18,11 @@ Every inquiry email means the same five minutes of retyping: who, where, how muc
 
 | Tool | Kind | What it does |
 | --- | --- | --- |
-| `fill_contact` | Element (`<wmcp-input expose>`) | Sets the contact name |
-| `fill_company` | Element (`<wmcp-input expose>`) | Sets the company |
-| `fill_budget` | Element (`<wmcp-select expose>`) | Picks a budget range — enum of your real buckets |
-| `fill_need` | Element (`<wmcp-textarea expose>`) | Summarizes what they're asking for |
-| `create_lead` | Element (`<wmcp-button expose>`) | Saves the lead — same handler as a human click |
+| `fill-contact` | Element (`<wmcp-input expose>`) | Sets the contact name |
+| `fill-company` | Element (`<wmcp-input expose>`) | Sets the company |
+| `fill-budget` | Element (`<wmcp-select expose>`) | Picks a budget range — enum of your real buckets |
+| `fill-need` | Element (`<wmcp-textarea expose>`) | Summarizes what they're asking for |
+| `create-lead` | Element (`<wmcp-button expose>`) | Saves the lead — same handler as a human click |
 
 ## How it works
 
@@ -41,7 +41,7 @@ The whole agent surface is declared in markup — five `expose` attributes:
 
 <wmcp-button
   expose
-  tool-name="create_lead"
+  tool-name="create-lead"
   tool-description="Save the filled-in lead form as a new CRM lead."
   @click="createLead"
 >
@@ -52,4 +52,4 @@ The whole agent surface is declared in markup — five `expose` attributes:
 Two things worth stealing:
 
 - **The budget select is an enum.** The email says "$40,000"; the agent has to file it as `$25–100k` because those are the only values the tool accepts. Your pipeline stages stay clean no matter how the money was phrased.
-- **`create_lead` runs the same `@click` handler** a human press would. There is no separate "agent API" to keep in sync with the UI — the button *is* the API.
+- **`create-lead` runs the same `@click` handler** a human press would. There is no separate "agent API" to keep in sync with the UI — the button *is* the API.

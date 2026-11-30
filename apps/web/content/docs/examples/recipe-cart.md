@@ -18,10 +18,10 @@ The demo that makes WebMCP click. Paste any recipe — from a blog, a screenshot
 
 | Tool | Kind | What it does |
 | --- | --- | --- |
-| `add_to_cart` | Page (`exposeTool`) | Adds `{ item, quantity? }` to the cart |
+| `add-to-cart` | Page (`exposeTool`) | Adds `{ item, quantity? }` to the cart |
 | `remove_from_cart` | Page (`exposeTool`) | Removes an item by name |
-| `read_cart` | Page (`exposeTool`) | Returns the cart contents as text |
-| `open_checkout` | Element (`<wmcp-dialog expose>`) | Opens checkout for the human to review |
+| `read-cart` | Page (`exposeTool`) | Returns the cart contents as text |
+| `open-checkout` | Element (`<wmcp-dialog expose>`) | Opens checkout for the human to review |
 
 ## How it works
 
@@ -31,7 +31,7 @@ A cart is a dynamic collection, not a single control, so the page registers its 
 import { exposeTool } from '@webmcpui/core';
 
 exposeTool({
-  name: 'add_to_cart',
+  name: 'add-to-cart',
   description: 'Add an item to the grocery cart, with an optional quantity.',
   inputSchema: {
     type: 'object',
@@ -44,7 +44,8 @@ exposeTool({
   execute: ({ item, quantity }) => {
     cart.push({ item, quantity: quantity ?? '1' });
     return {
-      content: [{ type: 'text', text: `Added ${quantity} ${item}.` }],
+      ok: true,
+      message: `Added ${quantity} ${item}.`,
     };
   },
 });
@@ -56,7 +57,7 @@ Checkout is a single control, so it's just an exposed element:
 <wmcp-dialog
   name="checkout"
   label="Checkout"
-  tool-name="open_checkout"
+  tool-name="open-checkout"
   tool-description="Open the checkout for the user to review the cart and place the order."
   expose
 >

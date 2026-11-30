@@ -102,20 +102,20 @@ describe('agent drives a booking form', () => {
   });
 
   it('registers the tools an agent needs to drive the form', async () => {
-    expect(await agent.get('fill_email'), 'fill_email').to.exist;
-    expect(await agent.get('fill_party'), 'fill_party').to.exist;
-    expect(await agent.get('click_book'), 'click_book').to.exist;
-    expect(await agent.get('read_notifications'), 'read_notifications').to.exist;
+    expect(await agent.get('fill-email'), 'fill-email').to.exist;
+    expect(await agent.get('fill-party'), 'fill-party').to.exist;
+    expect(await agent.get('submit-book'), 'submit-book').to.exist;
+    expect(await agent.get('read-notifications'), 'read-notifications').to.exist;
   });
 
   it('rejects an invalid email and surfaces the zod message', async () => {
-    const result = await agent.call('fill_email', { value: 'not-an-email' });
+    const result = await agent.call('fill-email', { value: 'not-an-email' });
     expect(result.ok).to.be.false;
     expect(result.message).to.contain('Enter a valid email');
   });
 
   it('refuses to submit while the email is invalid, and truthfully reports nothing happened', async () => {
-    const result = await agent.call('click_book');
+    const result = await agent.call('submit-book');
     expect(result.ok).to.be.false;
     expect(result.message).to.contain('was not submitted');
     // The truthful-result contract only holds if this is actually true: no
@@ -124,25 +124,25 @@ describe('agent drives a booking form', () => {
   });
 
   it('accepts a valid email, then a party size', async () => {
-    const emailResult = await agent.call('fill_email', {
+    const emailResult = await agent.call('fill-email', {
       value: 'ada@example.com',
     });
     expect(emailResult.ok, emailResult.message).to.be.true;
 
-    const partyResult = await agent.call('fill_party', { value: '4' });
+    const partyResult = await agent.call('fill-party', { value: '4' });
     expect(partyResult.ok, partyResult.message).to.be.true;
     expect(partyEl.value).to.equal('4');
   });
 
   it('submits the form exactly once and reports success truthfully', async () => {
-    const result = await agent.call('click_book');
+    const result = await agent.call('submit-book');
     expect(result.ok).to.be.true;
     expect(result.message).to.contain('submitted the form');
     expect(submitCount).to.equal(1);
   });
 
   it("lets the agent read the toast the submit handler raised, round-tripping its content", async () => {
-    const result = await agent.call('read_notifications');
+    const result = await agent.call('read-notifications');
     expect(result.message).to.contain('Booked');
     expect(result.message).to.contain('ada@example.com');
   });

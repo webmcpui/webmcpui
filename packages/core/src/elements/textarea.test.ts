@@ -104,8 +104,8 @@ describe('wmcp-textarea', () => {
         );
         await el.updateComplete;
 
-        expect((await agent.tools()).map((t) => t.name)).to.include('fill_bio');
-        const result = await agent.call('fill_bio', {
+        expect((await agent.tools()).map((t) => t.name)).to.include('fill-bio');
+        const result = await agent.call('fill-bio', {
           value: 'a longer agent-written bio',
         });
         await el.updateComplete;
@@ -123,7 +123,7 @@ describe('wmcp-textarea', () => {
           html`<wmcp-textarea expose></wmcp-textarea>`,
         );
         await el.updateComplete;
-        expect((await agent.tools()).map((t) => t.name)).to.include('fill_textarea');
+        expect((await agent.tools()).map((t) => t.name)).to.include('fill-textarea');
       } finally {
       }
     });

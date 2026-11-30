@@ -95,7 +95,7 @@ describe('wmcp-tabs', () => {
         await el.updateComplete;
         await new Promise((r) => requestAnimationFrame(() => r(null)));
 
-        const tool = await agent.get('switch_settings');
+        const tool = await agent.get('switch-settings');
         expect(tool).to.exist;
         const tabSchema = (tool!.inputSchema as any).properties.tab;
         expect(tabSchema.enum).to.deep.equal(['profile', 'billing']);
@@ -117,7 +117,7 @@ describe('wmcp-tabs', () => {
         let detail: { value: string } | null = null;
         el.addEventListener('change', (e) => (detail = (e as CustomEvent).detail));
 
-        const result = await agent.call('switch_settings', { tab: 'billing' });
+        const result = await agent.call('switch-settings', { tab: 'billing' });
         await el.updateComplete;
         expect(el.active).to.equal('billing');
         expect(detail).to.deep.equal({ value: 'billing' });
@@ -138,8 +138,8 @@ describe('wmcp-tabs', () => {
         await el.updateComplete;
         await new Promise((r) => requestAnimationFrame(() => r(null)));
 
-        expect((await agent.call('switch_settings', { tab: 'nope' })).ok).to.be.false;
-        expect((await agent.call('switch_settings', { tab: 'admin' })).ok).to.be.false;
+        expect((await agent.call('switch-settings', { tab: 'nope' })).ok).to.be.false;
+        expect((await agent.call('switch-settings', { tab: 'admin' })).ok).to.be.false;
       } finally {
       }
     });

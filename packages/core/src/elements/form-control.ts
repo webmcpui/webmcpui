@@ -12,7 +12,7 @@ import {
   validateStandard,
   type StandardSchemaV1,
 } from '../standard-schema.js';
-import { WmcpExposable } from './exposable.js';
+import { WmcpExposable, joinToolName } from './exposable.js';
 import {
   attachInternalsSafe,
   supportsFormAssociation,
@@ -274,7 +274,7 @@ export abstract class WmcpFormControl extends WmcpExposable {
   }
 
   protected override get defaultToolName(): string {
-    return `fill_${this.name || this.controlNoun}`;
+    return joinToolName('fill', this.name || this.controlNoun);
   }
 
   protected override get defaultToolDescription(): string {

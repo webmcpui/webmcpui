@@ -18,9 +18,9 @@ order: 7
 
 | Tool | Kind | What it does |
 | --- | --- | --- |
-| `switch_quarter` | Element (`<wmcp-tabs expose>`) | Sets the quarter — enum `q1`–`q4` |
-| `switch_region` | Element (`<wmcp-tabs expose>`) | Sets the region — enum of sales regions |
-| `read_revenue` | Page (`exposeTool`) | Returns the figure currently on screen |
+| `switch-quarter` | Element (`<wmcp-tabs expose>`) | Sets the quarter — enum `q1`–`q4` |
+| `switch-region` | Element (`<wmcp-tabs expose>`) | Sets the region — enum of sales regions |
+| `read-revenue` | Page (`exposeTool`) | Returns the figure currently on screen |
 
 ## How it works
 
@@ -28,7 +28,7 @@ The filters are two exposed tab sets — a tab set's tool is an enum of its tabs
 
 ```html
 <wmcp-tabs name="quarter" label="Quarter" expose
-  tool-name="switch_quarter"
+  tool-name="switch-quarter"
   tool-description="Switch the dashboard to a quarter (q1–q4).">
   <section tab="q1" tab-label="Q1" />
   …
@@ -39,11 +39,12 @@ The read side is one page-level tool that reports what the human is looking at:
 
 ```ts
 exposeTool({
-  name: 'read_revenue',
+  name: 'read-revenue',
   description: 'Read the revenue figure the dashboard currently displays.',
   inputSchema: { type: 'object', properties: {} },
   execute: () => ({
-    content: [{ type: 'text', text: `Q3 EMEA revenue is $1.69M, up 19% QoQ.` }],
+    ok: true,
+    message: `Q3 EMEA revenue is $1.69M, up 19% QoQ.`,
   }),
 });
 ```

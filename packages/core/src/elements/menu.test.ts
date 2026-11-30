@@ -90,7 +90,7 @@ describe('wmcp-menu', () => {
         await el.updateComplete;
         await new Promise((r) => requestAnimationFrame(() => r(null)));
 
-        const tool = await agent.get('select_actions');
+        const tool = await agent.get('select-actions');
         expect(tool).to.exist;
         const itemSchema = (tool!.inputSchema as any).properties.item;
         expect(itemSchema.type).to.equal('string');
@@ -116,7 +116,7 @@ describe('wmcp-menu', () => {
           detail = (e as CustomEvent).detail;
         });
 
-        const result = await agent.call('select_actions', { item: 'duplicate' });
+        const result = await agent.call('select-actions', { item: 'duplicate' });
         expect(detail).to.deep.equal({ value: 'duplicate', label: 'Duplicate' });
         expect(result.message).to.contain('Duplicate');
       } finally {
@@ -135,9 +135,9 @@ describe('wmcp-menu', () => {
         await el.updateComplete;
         await new Promise((r) => requestAnimationFrame(() => r(null)));
 
-        const unknown = await agent.call('select_actions', { item: 'nope' });
+        const unknown = await agent.call('select-actions', { item: 'nope' });
         expect(unknown.ok).to.be.false;
-        const disabled = await agent.call('select_actions', { item: 'delete' });
+        const disabled = await agent.call('select-actions', { item: 'delete' });
         expect(disabled.ok).to.be.false;
       } finally {
       }
@@ -153,14 +153,14 @@ describe('wmcp-menu', () => {
         );
         await el.updateComplete;
         await new Promise((r) => requestAnimationFrame(() => r(null)));
-        expect(((await agent.get('select_actions'))!.inputSchema as any).properties.item.enum).to.deep.equal(['edit']);
+        expect(((await agent.get('select-actions'))!.inputSchema as any).properties.item.enum).to.deep.equal(['edit']);
 
         el.items = [
           { value: 'one', label: 'One' },
           { value: 'two', label: 'Two' },
         ];
         await el.updateComplete;
-        expect(((await agent.get('select_actions'))!.inputSchema as any).properties.item.enum).to.deep.equal(['one', 'two']);
+        expect(((await agent.get('select-actions'))!.inputSchema as any).properties.item.enum).to.deep.equal(['one', 'two']);
       } finally {
       }
     });

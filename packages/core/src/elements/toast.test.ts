@@ -78,24 +78,24 @@ describe('wmcp-toast', () => {
       }
     });
 
-    it('exposes a no-arg read tool named read_notifications', async () => {
+    it('exposes a no-arg read tool named read-notifications', async () => {
       const agent = installFakeAgent();
       try {
         const el = await fixture<WmcpToast>(html`<wmcp-toast expose></wmcp-toast>`);
         await el.updateComplete;
-        const tool = await agent.get('read_notifications');
+        const tool = await agent.get('read-notifications');
         expect(tool).to.exist;
         expect((tool!.inputSchema as any).properties).to.deep.equal({});
       } finally {
       }
     });
 
-    it('honors a custom name (read_<name>)', async () => {
+    it('honors a custom name (read-<name>)', async () => {
       const agent = installFakeAgent();
       try {
         const el = await fixture<WmcpToast>(html`<wmcp-toast name="status" expose></wmcp-toast>`);
         await el.updateComplete;
-        expect(await agent.get('read_status')).to.exist;
+        expect(await agent.get('read-status')).to.exist;
       } finally {
       }
     });
@@ -107,7 +107,7 @@ describe('wmcp-toast', () => {
         await el.updateComplete;
         el.show({ message: 'Payment received', variant: 'success', duration: 0 });
 
-        const result = await agent.call('read_notifications');
+        const result = await agent.call('read-notifications');
         expect(result.message).to.contain('Payment received');
         expect(result.message).to.contain('success');
       } finally {
@@ -122,7 +122,7 @@ describe('wmcp-toast', () => {
         const id = el.show({ message: 'Export ready', duration: 0 });
         el.dismiss(id);
 
-        const result = await agent.call('read_notifications');
+        const result = await agent.call('read-notifications');
         expect(result.message).to.contain('Recently shown');
         expect(result.message).to.contain('Export ready');
       } finally {
@@ -134,7 +134,7 @@ describe('wmcp-toast', () => {
       try {
         const el = await fixture<WmcpToast>(html`<wmcp-toast expose></wmcp-toast>`);
         await el.updateComplete;
-        const result = await agent.call('read_notifications');
+        const result = await agent.call('read-notifications');
         expect(result.message).to.contain('No notifications');
       } finally {
       }

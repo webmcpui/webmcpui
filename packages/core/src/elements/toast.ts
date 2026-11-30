@@ -7,7 +7,7 @@ import {
 } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
-import { WmcpExposable } from './exposable.js';
+import { WmcpExposable, joinToolName } from './exposable.js';
 import type { JSONSchema, WebMCPToolAnnotations } from '@webmcpui/webmcp';
 import { toolOk, toolResultSchema, type WmcpToolResult } from '../tool-result.js';
 
@@ -39,7 +39,7 @@ const RECENT_WINDOW_MS = 30_000;
  * Page code throws toasts the way it always has — `el.show({ message })` — and
  * they announce to screen readers via an `aria-live` region. When `expose` is
  * set, the very same notifications become readable by an agent through a
- * `read_<name>` tool: the machine-readable twin of the `aria-live`
+ * `read-<name>` tool: the machine-readable twin of the `aria-live`
  * announcement. An agent acting on the user's behalf often has no other way to
  * learn an outcome ("Payment declined", an async "Export ready"), so it reads
  * the toasts rather than posting them.
@@ -154,7 +154,7 @@ export class WmcpToast extends WmcpExposable {
     }
   `;
 
-  /** Identifier used for the default tool name (`read_<name>`). */
+  /** Identifier used for the default tool name (`read-<name>`). */
   @property() name = '';
 
   /** Accessible name for the live region. */
@@ -224,7 +224,7 @@ export class WmcpToast extends WmcpExposable {
   // --- WmcpExposable hooks (the agent's *read* surface) -------------------
 
   protected override get defaultToolName(): string {
-    return `read_${this.name || 'notifications'}`;
+    return joinToolName('read', this.name || 'notifications');
   }
 
   protected override get defaultToolDescription(): string {

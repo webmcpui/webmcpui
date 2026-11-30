@@ -6,7 +6,7 @@ defineOnce(WmcpDialog.tagName, WmcpDialog);
 
 /**
  * `<Dialog>` — a typed Vue wrapper over `<wmcp-dialog>` with `v-model:open`.
- * The modal behavior (native `<dialog>`, focus trap, WebMCP `open_*` exposure)
+ * The modal behavior (native `<dialog>`, focus trap, WebMCP `open-*` exposure)
  * lives in core; this two-way-binds `open` and re-emits `open` / `close`.
  *
  * ```vue

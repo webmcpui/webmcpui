@@ -7,7 +7,7 @@
     "./testing": "./src/testing.ts"
   },
   "dependencies": {
-    "@webmcpui/webmcp": "jsr:@webmcpui/webmcp@^1.0.0-beta.1"
+    "@webmcpui/webmcp": "jsr:@webmcpui/webmcp@^0.4.0"
   },
   "publish": {
     "include": [

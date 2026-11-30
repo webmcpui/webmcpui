@@ -119,11 +119,11 @@ describe('wmcp-popover', () => {
         await el.updateComplete;
         await new Promise((r) => requestAnimationFrame(() => r(null)));
 
-        const tool = await agent.get('open_details');
+        const tool = await agent.get('open-details');
         expect(tool).to.exist;
         expect((tool!.inputSchema as any).properties).to.deep.equal({});
 
-        const result = await agent.call('open_details');
+        const result = await agent.call('open-details');
         await el.updateComplete;
         expect(el.open).to.be.true;
         expect(result.message).to.contain('Opened');

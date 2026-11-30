@@ -11,6 +11,18 @@ import {
 } from '@webmcpui/webmcp';
 
 /**
+ * Separator in generated tool names (`fill-email`, `submit-booking`). Kebab-case
+ * matches the examples in Chrome's WebMCP documentation; the spec itself allows
+ * `_`, `-` and `.`. One constant so the convention is trivially changeable.
+ */
+export const TOOL_NAME_SEPARATOR = '-';
+
+/** Join name parts with {@link TOOL_NAME_SEPARATOR}, skipping empty parts. */
+export function joinToolName(...parts: string[]): string {
+  return parts.filter(Boolean).join(TOOL_NAME_SEPARATOR);
+}
+
+/**
  * Base for every element that can register itself as a WebMCP tool — both the
  * *value* controls ({@link WmcpFormControl}) and the *action* elements
  * ({@link WmcpAction}).

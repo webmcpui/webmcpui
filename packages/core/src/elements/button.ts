@@ -228,7 +228,13 @@ export class WmcpButton extends WmcpAction {
 
   // --- WmcpAction hooks ---------------------------------------------------
 
+  /**
+   * Name the tool by outcome, not mechanics: a submit button is `submit-<name>`
+   * and a reset button `reset-<name>`; only a plain button is `click-<name>`.
+   */
   protected override get actionVerb(): string {
+    if (this.type === 'submit') return 'submit';
+    if (this.type === 'reset') return 'reset';
     return 'click';
   }
 
@@ -242,6 +248,12 @@ export class WmcpButton extends WmcpAction {
   }
 
   protected override get defaultToolDescription(): string {
+    if (this.type === 'submit') {
+      return `Submit the form using the "${this.actionNoun}" button.`;
+    }
+    if (this.type === 'reset') {
+      return `Reset the form using the "${this.actionNoun}" button.`;
+    }
     return `Click the "${this.actionNoun}" button.`;
   }
 

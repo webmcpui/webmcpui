@@ -69,7 +69,7 @@ const samples = [
 
 const pageTools = [
   {
-    name: 'read_revenue',
+    name: 'read-revenue',
     description:
       'Read the revenue figure the dashboard currently displays, for the selected quarter and region.',
     inputSchema: { type: 'object', properties: {} },
@@ -77,14 +77,7 @@ const pageTools = [
       const q = QUARTERS.find((x) => x.value === quarter.value)!.label;
       const r = REGIONS.find((x) => x.value === region.value)!.label;
       const { revenue, qoq } = DATA[quarter.value]![region.value]!;
-      return {
-        content: [
-          {
-            type: 'text' as const,
-            text: `${q} ${r} revenue is ${fmt(revenue)}, ${qoq >= 0 ? 'up' : 'down'} ${Math.abs(qoq)}% QoQ.`,
-          },
-        ],
-      };
+      return { ok: true, message: `${q} ${r} revenue is ${fmt(revenue)}, ${qoq >= 0 ? 'up' : 'down'} ${Math.abs(qoq)}% QoQ.` };
     },
   },
 ];
@@ -108,9 +101,9 @@ async function onSend(text: string) {
       return;
     }
     agent.note('Setting the dashboard to the requested view.');
-    if (q) await agent.call('switch_quarter', { tab: q });
-    if (r) await agent.call('switch_region', { tab: r });
-    const result = await agent.call('read_revenue');
+    if (q) await agent.call('switch-quarter', { tab: q });
+    if (r) await agent.call('switch-region', { tab: r });
+    const result = await agent.call('read-revenue');
     const answer = result == null ? undefined : describeToolResult(result);
     if (answer) agent.note(`Answer: ${answer}`);
   });
@@ -161,7 +154,7 @@ onBeforeUnmount(() => agent.destroy());
             label="Quarter"
             :active="quarter"
             expose
-            tool-name="switch_quarter"
+            tool-name="switch-quarter"
             tool-description="Switch the dashboard to a quarter (q1–q4)."
             @change="onQuarter"
           >
@@ -172,7 +165,7 @@ onBeforeUnmount(() => agent.destroy());
             label="Region"
             :active="region"
             expose
-            tool-name="switch_region"
+            tool-name="switch-region"
             tool-description="Switch the dashboard to a sales region."
             @change="onRegion"
           >

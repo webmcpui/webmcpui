@@ -1,5 +1,5 @@
 import { property } from 'lit/decorators.js';
-import { WmcpExposable } from './exposable.js';
+import { WmcpExposable, joinToolName } from './exposable.js';
 import type { WmcpToolResult } from '../tool-result.js';
 
 /**
@@ -10,7 +10,7 @@ import type { WmcpToolResult } from '../tool-result.js';
  * dismissal. The WebMCP exposure mechanism (the `expose` surface, the tool
  * lifecycle, the `exposeTool` call) lives in the shared {@link WmcpExposable}
  * base; this layer adds the action-flavored *policy*: a verb-prefixed tool name
- * (`click_save`, `open_booking`), an action-shaped default description, and a
+ * (`click-save`, `open-booking`), an action-shaped default description, and a
  * no-argument tool by default.
  *
  * A subclass supplies {@link actionVerb} and {@link executeTool}, and may
@@ -29,7 +29,7 @@ export abstract class WmcpAction extends WmcpExposable {
   /** Accessible name and the noun used in the default tool description. */
   @property() label = '';
 
-  /** Verb that prefixes the default tool name, e.g. `click` → `click_save`. */
+  /** Verb that prefixes the default tool name, e.g. `click` → `click-save`. */
   protected abstract get actionVerb(): string;
 
   /** Suffix for the default tool name when `name` is empty. */
@@ -43,7 +43,7 @@ export abstract class WmcpAction extends WmcpExposable {
   }
 
   protected override get defaultToolName(): string {
-    return `${this.actionVerb}_${this.name || this.defaultNameSuffix}`;
+    return joinToolName(this.actionVerb, this.name || this.defaultNameSuffix);
   }
 
   protected override get defaultToolDescription(): string {

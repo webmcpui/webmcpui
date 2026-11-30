@@ -16,6 +16,8 @@
  * Run with `--conditions=browser` so `lit` resolves to its browser build — its
  * default Node condition is the SSR build, which does not render client-side.
  * Lives outside `src/` so neither `tsc` nor the web-test-runner glob picks it up.
+ * Run with `--test-force-exit`: the WebMCP polyfill's cross-frame message ports
+ * keep Node's event loop alive after the tests finish.
  */
 
 import test from 'node:test';
@@ -35,6 +37,10 @@ const { window } = dom;
 // jsdom's `dispatchEvent` rejects an event that isn't one of its own, and the
 // components dispatch `input`/`change` events. So copy everything and keep only
 // the Node-side globals the test harness itself needs.
+// Timers stay Node's: jsdom's `window.setTimeout` is implemented *on top of*
+// the global one, so installing it as the global makes the first timer anyone
+// schedules (the WebMCP polyfill's frame discovery, a toast's auto-dismiss)
+// recurse until the stack overflows.
 const KEEP_NODE = new Set([
   'console',
   'process',
@@ -43,6 +49,15 @@ const KEEP_NODE = new Set([
   'Buffer',
   'setImmediate',
   'clearImmediate',
+  'setTimeout',
+  'clearTimeout',
+  'setInterval',
+  'clearInterval',
+  'queueMicrotask',
+  'structuredClone',
+  'MessageChannel',
+  'MessagePort',
+  'performance',
 ]);
 for (const key of Object.getOwnPropertyNames(window)) {
   if (KEEP_NODE.has(key)) continue;
@@ -141,13 +156,14 @@ test('a form control works in jsdom and warns exactly once', async () => {
   );
 
   // The WebMCP tool is exposed.
-  const tool = agent.get('fill_email');
-  assert.ok(tool, 'fill_email tool registered');
+  const tool = await agent.get('fill-email');
+  assert.ok(tool, 'fill-email tool registered');
 
   // And the agent can drive it.
-  const result = await agent.call('fill_email', { value: 'agent@example.com' });
-  assert.equal(result.isError ?? false, false);
-  assert.match(result.content[0].text, /agent@example\.com/);
+  const result = await agent.call('fill-email', { value: 'agent@example.com' });
+  assert.equal(result.ok, true);
+  assert.match(result.message, /agent@example\.com/);
+  assert.equal(result.value, 'agent@example.com');
   assert.equal(input.value, 'agent@example.com');
 
   // Exactly one warning, naming the problem and pointing at the docs.
@@ -184,9 +200,10 @@ test('a submit button degrades truthfully and does not warn again', async () => 
 
   // No form association means no form: the tool reports that honestly instead
   // of claiming a submit that never happened, and nothing throws.
-  const result = await agent.call('click_save');
-  assert.equal(result.isError, true);
-  assert.match(result.content[0].text, /not inside a form/);
+  const result = await agent.call('submit-save');
+  assert.equal(result.ok, false);
+  assert.equal(result.submitted, false);
+  assert.match(result.message, /not inside a form/);
 
   // The button hit the same unavailable-form-association path — still one warning.
   assert.equal(formAssociationWarnings().length, 1);

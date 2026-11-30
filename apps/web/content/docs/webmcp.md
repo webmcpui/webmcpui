@@ -15,7 +15,7 @@ WebMCP is an imperative browser API — `document.modelContext.registerTool(...)
 
 ```html
 <wmcp-input label="Email" name="email" type="email" expose></wmcp-input>
-<!-- registers a "fill_email" tool an agent can call -->
+<!-- registers a "fill-email" tool an agent can call -->
 ```
 
 On connect, the element registers an imperative WebMCP tool; on disconnect, it unregisters. It is **feature-detected** — a complete no-op when no agent/host is present (the common case today), so the control is always a good form control first.
@@ -26,7 +26,7 @@ For the example above, the registered tool is:
 
 | Field | Value |
 | --- | --- |
-| `name` | `fill_email` (`fill_` + the `name` attribute) |
+| `name` | `fill-email` (`fill_` + the `name` attribute) |
 | `title` | `Email` (the `label`, for the agent's native UI) |
 | `description` | `Set the value of the "Email" field.` |
 | `inputSchema` | `{ type: 'object', properties: { value: { type: 'string' } }, required: ['value'] }` |
@@ -56,20 +56,20 @@ Anything the agent should reason about — a validation failure, a disabled cont
   name="email"
   label="Work email"
   expose
-  tool-name="set_work_email"
+  tool-name="set-work-email"
   tool-description="Set the customer's work email address."
 ></wmcp-input>
 ```
 
-- `tool-name` overrides the generated `fill_<name>`.
+- `tool-name` overrides the generated `fill-<name>`.
 - `tool-description` overrides the generated description.
 - `consequential` marks the tool `consequentialHint: true`, so the agent confirms with the user before calling it. Submit buttons set it by default.
 
-Tool names must match the spec's `[A-Za-z0-9_.-]{1,128}`. A `name` that doesn't (spaces, brackets, non-ASCII) is sanitized — `user[email]` becomes `fill_user-email` — with a console warning in development; set `tool-name` to choose the name yourself.
+Generated names are **kebab-case** (`fill-email`, `open-booking`, `submit-book`), matching the examples in Chrome's WebMCP documentation; the spec allows `_`, `-` and `.` equally, and `tool-name` can use any of them. Tool names must match the spec's `[A-Za-z0-9_.-]{1,128}`. A `name` that doesn't (spaces, brackets, non-ASCII) is sanitized — `user[email]` becomes `fill-user-email` — with a console warning in development; set `tool-name` to choose the name yourself.
 
 Controls with enumerated values (`<wmcp-select>`, `<wmcp-radio-group>`) generate an `enum`-typed schema so the agent knows the exact allowed values.
 
-> **Tool names are page-global.** Two `expose`d controls that resolve to the same tool name — say two fields that both become `fill_email` — collide, and the host rejects the duplicate, so the second control won't be agent-callable. webmcpui logs a console warning when it sees this; give one control a unique `name`, or override it with `tool-name`.
+> **Tool names are page-global.** Two `expose`d controls that resolve to the same tool name — say two fields that both become `fill-email` — collide, and the host rejects the duplicate, so the second control won't be agent-callable. webmcpui logs a console warning when it sees this; give one control a unique `name`, or override it with `tool-name`.
 
 ## Only on a secure context
 

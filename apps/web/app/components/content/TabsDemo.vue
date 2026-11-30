@@ -19,7 +19,7 @@ function onChange(e: Event) {
 }
 
 function refreshTool() {
-  const t = agent?.get('switch_account');
+  const t = agent?.get('switch-account');
   if (t) tool.value = { name: t.name, description: t.description, schema: t.inputSchema };
 }
 
@@ -38,10 +38,10 @@ async function runAgent() {
   if (!agent || running.value) return;
   running.value = true;
   const tab = TABS[next++ % TABS.length]!;
-  log.value = [{ role: 'agent', text: `call switch_account({ tab: "${tab}" })` }];
+  log.value = [{ role: 'agent', text: `call switch-account({ tab: "${tab}" })` }];
   try {
-    const result = await agent.call('switch_account', { tab });
-    log.value.push({ role: 'tool', text: result.content.map((c) => c.text).join(' ') });
+    const result = await agent.call('switch-account', { tab });
+    log.value.push({ role: 'tool', text: describeToolResult(result) });
   } catch (err) {
     log.value.push({ role: 'tool', text: String(err) });
   } finally {

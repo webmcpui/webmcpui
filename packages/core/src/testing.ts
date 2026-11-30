@@ -70,6 +70,13 @@ export function installFakeAgent(): FakeAgent {
     throw new Error('installFakeAgent() needs a document.');
   }
   const hadNative = 'modelContext' in document && !!document.modelContext;
+  // WebMCP (and so the polyfill) exists only in secure contexts. Real browsers
+  // always define `isSecureContext`; jsdom and happy-dom leave it undefined,
+  // which would make the polyfill refuse to install. Treat "undefined" as the
+  // partial-DOM test environment it is and declare it secure — a real `false`
+  // (an http:// page) is left alone and surfaces the error below.
+  const g = globalThis as { isSecureContext?: boolean };
+  if (typeof g.isSecureContext === 'undefined') g.isSecureContext = true;
   installWebMCP();
   const modelContext = document.modelContext;
   if (!modelContext) {

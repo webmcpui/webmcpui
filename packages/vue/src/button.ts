@@ -26,7 +26,7 @@ defineOnce(WmcpButton.tagName, WmcpButton);
  *
  * <template>
  *   <Button variant="primary" @click="save">Save</Button>
- *   <Button expose tool-name="book_appointment">Book</Button>
+ *   <Button expose tool-name="book-appointment">Book</Button>
  * </template>
  * ```
  */

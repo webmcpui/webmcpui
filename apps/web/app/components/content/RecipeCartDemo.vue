@@ -65,7 +65,7 @@ function parseIngredients(text: string): { item: string; quantity: string }[] {
 
 const pageTools = [
   {
-    name: 'add_to_cart',
+    name: 'add-to-cart',
     description: 'Add an item to the grocery cart, with an optional quantity.',
     inputSchema: {
       type: 'object',
@@ -77,18 +77,11 @@ const pageTools = [
     },
     execute: ({ item, quantity }: Record<string, unknown>) => {
       cart.value.push({ item: String(item), quantity: String(quantity ?? '1') });
-      return {
-        content: [
-          {
-            type: 'text' as const,
-            text: `Added ${String(quantity ?? '1')} ${String(item)} — cart has ${cart.value.length} item${cart.value.length === 1 ? '' : 's'}.`,
-          },
-        ],
-      };
+      return { ok: true, message: `Added ${String(quantity ?? '1')} ${String(item)} — cart has ${cart.value.length} item${cart.value.length === 1 ? '' : 's'}.` };
     },
   },
   {
-    name: 'remove_from_cart',
+    name: 'remove-from-cart',
     description: 'Remove an item from the grocery cart by name.',
     inputSchema: {
       type: 'object',
@@ -102,33 +95,14 @@ const pageTools = [
       const before = cart.value.length;
       cart.value = cart.value.filter((c) => c.item !== name);
       const removed = before - cart.value.length;
-      return {
-        content: [
-          {
-            type: 'text' as const,
-            text: removed
-              ? `Removed ${String(item)} — ${cart.value.length} items left.`
-              : `No "${String(item)}" in the cart.`,
-          },
-        ],
-        isError: !removed,
-      };
+      return { ok: removed > 0, message: removed ? `Removed ${String(item)} — ${cart.value.length} items left.` : `No "${String(item)}" in the cart.` };
     },
   },
   {
-    name: 'read_cart',
+    name: 'read-cart',
     description: 'Read the current contents of the grocery cart.',
     inputSchema: { type: 'object', properties: {} },
-    execute: () => ({
-      content: [
-        {
-          type: 'text' as const,
-          text: cart.value.length
-            ? `Cart: ${cart.value.map((c) => `${c.quantity} ${c.item}`).join(', ')}.`
-            : 'The cart is empty.',
-        },
-      ],
-    }),
+    execute: () => ({ ok: true, message: cart.value.length ? `Cart: ${cart.value.map((c) => `${c.quantity} ${c.item}`).join(', ')}.` : 'The cart is empty.' }),
   },
 ];
 
@@ -146,10 +120,10 @@ async function onSend(text: string) {
     }
     agent.note(`Found ${ingredients.length} ingredients — adding them to the cart.`);
     for (const ing of ingredients) {
-      await agent.call('add_to_cart', { item: ing.item, quantity: ing.quantity }, 350);
+      await agent.call('add-to-cart', { item: ing.item, quantity: ing.quantity }, 350);
     }
-    await agent.call('read_cart');
-    await agent.call('open_checkout');
+    await agent.call('read-cart');
+    await agent.call('open-checkout');
   });
 }
 
@@ -241,7 +215,7 @@ onBeforeUnmount(() => agent.destroy());
         ref="checkoutRef"
         name="checkout"
         label="Checkout"
-        tool-name="open_checkout"
+        tool-name="open-checkout"
         tool-description="Open the checkout for the user to review the cart and place the order."
         expose
       >

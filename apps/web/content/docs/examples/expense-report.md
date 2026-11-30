@@ -18,11 +18,11 @@ The chore everyone defers until the end of the month. Paste the receipt — crum
 
 | Tool | Kind | What it does |
 | --- | --- | --- |
-| `fill_vendor` | Element (`<wmcp-input expose>`) | Sets where the money went |
-| `fill_amount` | Element (`<wmcp-input type="number" expose>`) | Sets the total — schema says `number`, not string |
-| `fill_date` | Element (`<wmcp-input expose>`) | Sets the date |
-| `fill_category` | Element (`<wmcp-select expose>`) | Picks Meals / Travel / Software / Office — enum |
-| `add_expense` | Element (`<wmcp-button expose>`) | Appends the row to the report |
+| `fill-vendor` | Element (`<wmcp-input expose>`) | Sets where the money went |
+| `fill-amount` | Element (`<wmcp-input type="number" expose>`) | Sets the total — schema says `number`, not string |
+| `fill-date` | Element (`<wmcp-input expose>`) | Sets the date |
+| `fill-category` | Element (`<wmcp-select expose>`) | Picks Meals / Travel / Software / Office — enum |
+| `add-expense` | Element (`<wmcp-button expose>`) | Appends the row to the report |
 
 ## How it works
 

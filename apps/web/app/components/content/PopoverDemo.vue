@@ -16,7 +16,7 @@ function onOpenEvent() {
 }
 
 function refreshTool() {
-  const t = agent?.get('open_account_menu');
+  const t = agent?.get('open-account-menu');
   if (t) tool.value = { name: t.name, description: t.description, schema: t.inputSchema };
 }
 
@@ -35,10 +35,10 @@ function reset() {
 async function runAgent() {
   if (!agent || running.value) return;
   running.value = true;
-  log.value = [{ role: 'agent', text: 'call open_account_menu()' }];
+  log.value = [{ role: 'agent', text: 'call open-account-menu()' }];
   try {
-    const result = await agent.call('open_account_menu');
-    log.value.push({ role: 'tool', text: result.content.map((c) => c.text).join(' ') });
+    const result = await agent.call('open-account-menu');
+    log.value.push({ role: 'tool', text: describeToolResult(result) });
   } catch (err) {
     log.value.push({ role: 'tool', text: String(err) });
   } finally {
@@ -66,7 +66,7 @@ onBeforeUnmount(() => agent?.restore());
     <template #page>
       <div class="flex flex-col items-start gap-3">
         <wmcp-popover
-          name="account_menu"
+          name="account-menu"
           label="Account ▾"
           placement="bottom"
           expose

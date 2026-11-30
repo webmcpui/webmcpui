@@ -6,7 +6,7 @@ defineOnce(WmcpTabs.tagName, WmcpTabs);
 
 /**
  * `<Tabs>` — a typed Vue wrapper over `<wmcp-tabs>` with `v-model:active`.
- * Holds the persistent active tab and exposes the WebMCP `switch_*` tool (in
+ * Holds the persistent active tab and exposes the WebMCP `switch-*` tool (in
  * core). Pass the panels as slotted `<section tab="…" tab-label="…">` children.
  *
  * ```vue

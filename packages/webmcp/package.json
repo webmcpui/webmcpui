@@ -1,6 +1,6 @@
 {
   "name": "@webmcpui/webmcp",
-  "version": "1.0.0-beta.1",
+  "version": "0.4.0",
   "description": "Imperative WebMCP exposure layer \u2014 register browser-side tools with document.modelContext, feature-detected and spec-aligned.",
   "license": "MIT",
   "author": "Gary Pfaff (Pfaff Digital)",

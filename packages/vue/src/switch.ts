@@ -5,7 +5,7 @@ import { defineOnce } from './define.js';
 defineOnce(WmcpSwitch.tagName, WmcpSwitch);
 
 /** `<Switch>` — a typed Vue wrapper over `<wmcp-switch>` with `v-model` (boolean).
- *  Form association + WebMCP `fill_*` exposure live in core. */
+ *  Form association + WebMCP `fill-*` exposure live in core. */
 export const Switch = defineComponent({
   name: 'WmcpSwitch',
   props: {

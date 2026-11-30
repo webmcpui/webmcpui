@@ -16,7 +16,7 @@ function onBook() {
 }
 
 function refreshTool() {
-  const t = agent?.get('book_appointment');
+  const t = agent?.get('book-appointment');
   if (t) tool.value = { name: t.name, description: t.description, schema: t.inputSchema };
 }
 
@@ -35,10 +35,10 @@ function reset() {
 async function runAgent() {
   if (!agent || running.value) return;
   running.value = true;
-  log.value = [{ role: 'agent', text: 'call book_appointment()' }];
+  log.value = [{ role: 'agent', text: 'call book-appointment()' }];
   try {
-    const result = await agent.call('book_appointment');
-    log.value.push({ role: 'tool', text: result.content.map((c) => c.text).join(' ') });
+    const result = await agent.call('book-appointment');
+    log.value.push({ role: 'tool', text: describeToolResult(result) });
   } catch (err) {
     log.value.push({ role: 'tool', text: String(err) });
   } finally {
@@ -67,7 +67,7 @@ onBeforeUnmount(() => agent?.restore());
       <div class="flex flex-col items-start gap-4">
         <wmcp-button
           expose
-          tool-name="book_appointment"
+          tool-name="book-appointment"
           tool-description="Book the selected appointment slot."
           @click="onBook"
         >

@@ -29,7 +29,8 @@ Both a real click and an agent's tool call route through the same inner button, 
 | `type` | `string` | `button` | `button`, `submit`, or `reset`. `submit`/`reset` act on the containing form. |
 | `disabled` | `boolean` | `false` | Disables the button for humans and agents alike (reflected). |
 | `label` | `string` | — | Accessible name. Falls back to the slotted text; set it for icon-only buttons. |
-| `name` | `string` | — | Identifier used for the default tool name (`click_<name>`). |
+| `name` | `string` | — | Identifier used for the default tool name: `click-<name>`, or `submit-<name>` / `reset-<name>` for those `type`s. |
+| `consequential` | `boolean` | `false` | Mark the tool `consequentialHint: true` so the agent confirms first. Submit buttons already are. |
 | `expose` | `boolean` | `false` | Register a [WebMCP tool](/docs/webmcp) that activates this button. |
 | `tool-name` | `string` | — | Override the generated tool name. |
 | `tool-description` | `string` | — | Override the generated tool description. |
@@ -54,7 +55,7 @@ A native `<button type="submit">` inside a shadow root can't reach the page's fo
 
 ## Tool shape
 
-The exposed tool takes **no arguments** — calling it *is* the action:
+The tool is named by **outcome, not mechanics**, following Chrome's WebMCP guidance: a plain button is `click-<name>` ("Click the "Save" button."), a `type="submit"` button is `submit-<name>` ("Submit the form using the "Book" button."), and a `type="reset"` button is `reset-<name>`. It takes **no arguments** — calling it *is* the action:
 
 ```json
 {

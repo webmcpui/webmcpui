@@ -47,10 +47,10 @@ async function onSend(text: string) {
       return;
     }
     agent.note('Filling in the reservation form.');
-    if (size) await agent.call('fill_party_size', { value: size });
-    if (dayName) await agent.call('fill_day', { value: dayName });
-    if (slot) await agent.call('fill_time', { value: slot });
-    await agent.call('confirm_reservation');
+    if (size) await agent.call('fill-party-size', { value: size });
+    if (dayName) await agent.call('fill-day', { value: dayName });
+    if (slot) await agent.call('fill-time', { value: slot });
+    await agent.call('confirm-reservation');
   });
 }
 
@@ -130,7 +130,7 @@ onBeforeUnmount(() => agent.destroy());
           <wmcp-select :ref="selectRefs.time" name="time" label="Time" placeholder="Time" expose :value="time" @change="onField('time', $event)">
             <option v-for="t in TIMES" :key="t" :value="t">{{ t }}</option>
           </wmcp-select>
-          <wmcp-select :ref="selectRefs.party" name="party_size" label="Guests" placeholder="Guests" expose :value="party" @change="onField('party', $event)">
+          <wmcp-select :ref="selectRefs.party" name="party-size" label="Guests" placeholder="Guests" expose :value="party" @change="onField('party', $event)">
             <option v-for="s in SIZES" :key="s" :value="s">{{ s }}</option>
           </wmcp-select>
         </div>
@@ -147,7 +147,7 @@ onBeforeUnmount(() => agent.destroy());
         ref="confirmRef"
         name="reservation"
         label="Confirm reservation"
-        tool-name="confirm_reservation"
+        tool-name="confirm-reservation"
         tool-description="Open the reservation summary for the user to review and confirm."
         expose
       >

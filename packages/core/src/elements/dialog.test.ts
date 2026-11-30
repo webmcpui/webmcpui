@@ -126,11 +126,11 @@ describe('wmcp-dialog', () => {
         await el.updateComplete;
         await new Promise((r) => requestAnimationFrame(() => r(null)));
 
-        const tool = await agent.get('open_booking');
+        const tool = await agent.get('open-booking');
         expect(tool).to.exist;
         expect((tool!.inputSchema as any).properties).to.deep.equal({});
 
-        const result = await agent.call('open_booking');
+        const result = await agent.call('open-booking');
         await el.updateComplete;
         expect(el.open).to.be.true;
         expect(el.shadowRoot!.querySelector('dialog')!.open).to.be.true;
@@ -143,15 +143,15 @@ describe('wmcp-dialog', () => {
       const agent = installFakeAgent();
       try {
         const el = await fixture<WmcpDialog>(
-          html`<wmcp-dialog name="x" tool-name="show_terms" open expose
+          html`<wmcp-dialog name="x" tool-name="show-terms" open expose
             >Terms</wmcp-dialog
           >`,
         );
         await el.updateComplete;
         await new Promise((r) => requestAnimationFrame(() => r(null)));
 
-        expect(await agent.get('show_terms')).to.exist;
-        const result = await agent.call('show_terms');
+        expect(await agent.get('show-terms')).to.exist;
+        const result = await agent.call('show-terms');
         expect(result.message).to.contain('already open');
       } finally {
       }

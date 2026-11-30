@@ -54,7 +54,7 @@ Opt in with the `expose` attribute. The element registers a WebMCP tool on conne
 
 ```html
 <wmcp-input label="Email" name="email" type="email" expose></wmcp-input>
-<!-- registers a "fill_email" tool an agent can call -->
+<!-- registers a "fill-email" tool an agent can call -->
 ```
 
 It's feature-detected against `document.modelContext` (the WebMCP API, available on secure contexts only) — a complete no-op when no agent host is present, so the control is always a good form control first. See [the docs](https://webmcpui.com/docs/webmcp) for details.

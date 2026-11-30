@@ -28,7 +28,7 @@ These are shared by every `<wmcp-*>` form control:
 | Attribute | Type | Description |
 | --- | --- | --- |
 | `label` | `string` | Visible label, associated with the control. |
-| `name` | `string` | Form field name; also the default tool name (`fill_<name>`). |
+| `name` | `string` | Form field name; also the default tool name (`fill-<name>`). |
 | `value` | `string` | Current value. |
 | `placeholder` | `string` | Placeholder text. |
 | `required` | `boolean` | Real constraint — empty fails validation. |
