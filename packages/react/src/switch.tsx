@@ -6,7 +6,7 @@ import { defineOnce } from './define.js';
 defineOnce(WmcpSwitch.tagName, WmcpSwitch);
 
 /** `<Switch>` — a typed React wrapper over `<wmcp-switch>` (boolean form
- *  control, WebMCP `fill_*` exposure in core). Control with `checked` + `onChange`. */
+ *  control, WebMCP `fill-*` exposure in core). Control with `checked` + `onChange`. */
 export const Switch = createComponent({
   tagName: WmcpSwitch.tagName,
   elementClass: WmcpSwitch,

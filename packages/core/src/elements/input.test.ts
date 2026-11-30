@@ -139,9 +139,8 @@ describe('wmcp-input', () => {
       const agent = installFakeAgent();
       try {
         await fixture<WmcpInput>(html`<wmcp-input name="email"></wmcp-input>`);
-        expect(agent.tools).to.have.length(0);
+        expect(await agent.tools()).to.have.length(0);
       } finally {
-        agent.restore();
       }
     });
 
@@ -153,17 +152,16 @@ describe('wmcp-input', () => {
         );
         await el.updateComplete;
 
-        expect(agent.tools.map((t) => t.name)).to.include('fill_email');
+        expect((await agent.tools()).map((t) => t.name)).to.include('fill-email');
 
-        const result = await agent.call('fill_email', {
+        const result = await agent.call('fill-email', {
           value: 'agent@webmcpui.com',
         });
         await el.updateComplete;
 
         expect(el.value).to.equal('agent@webmcpui.com');
-        expect(result.content[0]!.text).to.contain('agent@webmcpui.com');
+        expect(result.message).to.contain('agent@webmcpui.com');
       } finally {
-        agent.restore();
       }
     });
 
@@ -174,12 +172,11 @@ describe('wmcp-input', () => {
           html`<wmcp-input name="email" expose></wmcp-input>`,
         );
         await el.updateComplete;
-        expect(agent.tools).to.have.length(1);
+        expect(await agent.tools()).to.have.length(1);
 
         el.remove();
-        expect(agent.tools).to.have.length(0);
+        expect(await agent.tools()).to.have.length(0);
       } finally {
-        agent.restore();
       }
     });
   });

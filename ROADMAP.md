@@ -34,6 +34,13 @@ A layered kit, so you take only what you want:
 - **Framework wrappers** — `@webmcpui/react` and `@webmcpui/vue`.
 - **Distribution** — npm + JSR (core) with provenance, a no-build CDN bundle,
   design tokens, docs site with live demos and `llms.txt`.
+- **`@webmcpui/webmcp`** — the imperative exposure layer as a standalone,
+  Lit-free package, so anyone can register agent tools without the components.
+- **Standards alignment** — a 0.5.0 that matches the current spec
+  (`document.modelContext` only, Promise-aware registration, plain-object
+  results with `outputSchema`, `title`/annotations, a test host built on the
+  W3C polyfill) is in flight; see
+  [`docs/webmcp-gap-analysis.md`](./docs/webmcp-gap-analysis.md).
 
 ## In progress / next
 
@@ -41,9 +48,6 @@ A layered kit, so you take only what you want:
   breadcrumb, pagination, empty-state, stat, scroll-area, combobox, stepper.
 - **À-la-carte registration** — per-element `defineComponent()` for
   tree-shakeable bundles (see open-decisions #2).
-- **`@webmcpui/webmcp`** — extract the imperative exposure layer into a
-  standalone, Lit-free package so anyone can register agent tools without the
-  components (see open-decisions #3).
 - **Engineering foundation** — CI gates, release/semver discipline, and this
   contributor process.
 
@@ -52,8 +56,13 @@ A layered kit, so you take only what you want:
 - **Data display** — table/data-grid built on a headless data engine
   (TanStack Table is the leading candidate), with agent-queryable exposure.
 - **Blocks** — the pre-baked agent-operable patterns above.
-- **Standards tracking** — the WebMCP declarative form API is being standardized;
-  we track the spec and align exposure with it as it lands.
+- **Standards tracking** — we track the WebMCP spec and Chrome/Edge origin
+  trials and align exposure as they move; see
+  [`docs/webmcp-gap-analysis.md`](./docs/webmcp-gap-analysis.md) for the
+  current gap list and the decision lens in
+  [`docs/open-decisions.md`](./docs/open-decisions.md). The declarative form
+  API left the spec in Oct 2026 but still ships in Chrome's trial; a
+  Lit-free `exposeForm()` polyfill for it is planned.
 
 ## How to influence it
 

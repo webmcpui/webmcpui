@@ -47,7 +47,7 @@ function titleFor(sentence: string): string {
 function parseDump(text: string) {
   const sentences = text
     .split(/(?<=[.!?])\s+|\n+/)
-    .map((s) => s.trim())
+   .map((s) => s.trim())
     .filter((s) => s.length > 8);
   const add: { title: string; priority: Task['priority'] }[] = [];
   const completed: string[] = [];
@@ -67,7 +67,7 @@ function parseDump(text: string) {
 
 const pageTools = [
   {
-    name: 'add_task',
+    name: 'add-task',
     description: 'Add a task to the to-do list with a priority.',
     inputSchema: {
       type: 'object',
@@ -83,18 +83,11 @@ const pageTools = [
         priority: (priority as Task['priority']) ?? 'medium',
         done: false,
       });
-      return {
-        content: [
-          {
-            type: 'text' as const,
-            text: `Added "${String(title)}" (${String(priority ?? 'medium')} priority).`,
-          },
-        ],
-      };
+      return { ok: true, message: `Added "${String(title)}" (${String(priority ?? 'medium')} priority).` };
     },
   },
   {
-    name: 'complete_task',
+    name: 'complete-task',
     description: 'Mark a task on the to-do list as done, by title.',
     inputSchema: {
       type: 'object',
@@ -106,33 +99,14 @@ const pageTools = [
         (t) => t.title.toLowerCase() === String(title).toLowerCase(),
       );
       if (task) task.done = true;
-      return {
-        content: [
-          {
-            type: 'text' as const,
-            text: task ? `Checked off "${task.title}".` : `No task titled "${String(title)}".`,
-          },
-        ],
-        isError: !task,
-      };
+      return { ok: !!task, message: task ? `Checked off "${task.title}".` : `No task titled "${String(title)}".` };
     },
   },
   {
-    name: 'read_tasks',
+    name: 'read-tasks',
     description: 'Read the current to-do list with priorities and status.',
     inputSchema: { type: 'object', properties: {} },
-    execute: () => ({
-      content: [
-        {
-          type: 'text' as const,
-          text: tasks.value.length
-            ? tasks.value
-                .map((t) => `${t.done ? '[x]' : '[ ]'} ${t.title} (${t.priority})`)
-                .join('; ')
-            : 'The list is empty.',
-        },
-      ],
-    }),
+    execute: () => ({ ok: true, message: tasks.value.length ? tasks.value.map((t) => `${t.done ? '[x]' : '[ ]'} ${t.title} (${t.priority})`).join('; ') : 'The list is empty.' }),
   },
 ];
 
@@ -150,12 +124,12 @@ async function onSend(text: string) {
     }
     agent.note(`Found ${add.length} tasks — adding them with priorities.`);
     for (const t of add) {
-      await agent.call('add_task', { title: t.title, priority: t.priority }, 350);
+      await agent.call('add-task', { title: t.title, priority: t.priority }, 350);
     }
     for (const title of completed) {
-      await agent.call('complete_task', { title });
+      await agent.call('complete-task', { title });
     }
-    await agent.call('read_tasks');
+    await agent.call('read-tasks');
   });
 }
 

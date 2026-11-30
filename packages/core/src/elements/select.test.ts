@@ -148,17 +148,16 @@ describe('wmcp-select', () => {
         `);
         await el.updateComplete;
 
-        const tool = agent.get('fill_color');
+        const tool = await agent.get('fill-color');
         expect(tool).to.exist;
         const valueSchema = (tool!.inputSchema as any).properties.value;
         expect(valueSchema.enum).to.deep.equal(['red', 'green']);
 
-        const result = await agent.call('fill_color', { value: 'green' });
+        const result = await agent.call('fill-color', { value: 'green' });
         await el.updateComplete;
         expect(el.value).to.equal('green');
-        expect(result.content[0]!.text).to.contain('green');
+        expect(result.message).to.contain('green');
       } finally {
-        agent.restore();
       }
     });
   });

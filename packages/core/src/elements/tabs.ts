@@ -8,7 +8,13 @@ import {
 import { property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { WmcpAction } from './action.js';
-import type { JSONSchema, WebMCPToolResult } from '@webmcpui/webmcp';
+import type { JSONSchema } from '@webmcpui/webmcp';
+import {
+  toolFailed,
+  toolOk,
+  toolResultSchema,
+  type WmcpToolResult,
+} from '../tool-result.js';
 
 /** A single tab derived from a `[tab]` panel child of `<wmcp-tabs>`. */
 export interface WmcpTabInfo {
@@ -138,32 +144,32 @@ export class WmcpTabs extends WmcpAction {
     };
   }
 
-  protected override executeTool(args: Record<string, unknown>): WebMCPToolResult {
+  protected override toolOutputSchema(): JSONSchema {
+    return toolResultSchema({
+      active: { type: 'string', description: 'The value of the tab that is active now.' },
+    });
+  }
+
+  protected override executeTool(args: Record<string, unknown>): WmcpToolResult {
     const value = args.tab == null ? '' : String(args.tab);
     const tab = this.tabs.find((t) => t.value === value);
     if (!tab) {
-      return {
-        content: [
-          { type: 'text', text: `No tab "${value}" in the "${this.actionNoun}" tabs.` },
-        ],
-        isError: true,
-      };
+      return toolFailed(`No tab "${value}" in the "${this.actionNoun}" tabs.`, {
+        error: 'Unknown tab.',
+        active: this.active,
+      });
     }
     if (tab.disabled) {
-      return {
-        content: [{ type: 'text', text: `The "${tab.label}" tab is disabled.` }],
-        isError: true,
-      };
+      return toolFailed(`The "${tab.label}" tab is disabled.`, {
+        error: 'Tab is disabled.',
+        active: this.active,
+      });
     }
     this.switchTo(tab.value);
-    return {
-      content: [
-        {
-          type: 'text',
-          text: `Switched to the "${tab.label}" tab in the "${this.actionNoun}" tabs.`,
-        },
-      ],
-    };
+    return toolOk(
+      `Switched to the "${tab.label}" tab in the "${this.actionNoun}" tabs.`,
+      { active: tab.value },
+    );
   }
 
   // --- Tab model + state --------------------------------------------------

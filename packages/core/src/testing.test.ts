@@ -1,130 +1,104 @@
 import { fixture, html, expect } from '@open-wc/testing';
 import { defineComponents } from './register.js';
+import { exposeTool } from '@webmcpui/webmcp';
 import { installFakeAgent } from './testing.js';
-import type { FakeAgent } from './testing.js';
 import type { WmcpInput } from './elements/input.js';
 
 before(() => defineComponents());
 
-type DocumentWithModelContext = Document & { modelContext?: unknown };
-type NavigatorWithModelContext = Navigator & { modelContext?: unknown };
-
 describe('installFakeAgent', () => {
-  let agent: FakeAgent | undefined;
-
-  afterEach(() => {
-    agent?.restore();
-    agent = undefined;
+  it('installs a spec-shaped host on document.modelContext', () => {
+    const agent = installFakeAgent();
+    expect(document.modelContext).to.exist;
+    expect(agent.modelContext).to.equal(document.modelContext);
+    expect(typeof agent.modelContext.registerTool).to.equal('function');
+    expect(typeof agent.modelContext.getTools).to.equal('function');
+    expect(typeof agent.modelContext.executeTool).to.equal('function');
+    expect(agent.modelContext).to.be.instanceOf(EventTarget);
   });
 
-  describe('default (surface: "both")', () => {
-    it('stubs document.modelContext and navigator.modelContext with the same object', () => {
-      agent = installFakeAgent();
-      const doc = document as DocumentWithModelContext;
-      const nav = navigator as NavigatorWithModelContext;
-
-      expect(doc.modelContext).to.exist;
-      expect(nav.modelContext).to.exist;
-      expect(doc.modelContext).to.equal(nav.modelContext);
-    });
-
-    it('registers an exposed component exactly once', async () => {
-      agent = installFakeAgent();
-      await fixture<WmcpInput>(
-        html`<wmcp-input name="both-surface" expose></wmcp-input>`,
-      );
-
-      const matches = agent.tools.filter((t) => t.name === 'fill_both-surface');
-      expect(matches).to.have.length(1);
-    });
+  it('returns a handle to the same host when called again', () => {
+    const a = installFakeAgent();
+    const b = installFakeAgent();
+    expect(a.modelContext).to.equal(b.modelContext);
   });
 
-  describe('surface: "navigator"', () => {
-    it('stubs only navigator.modelContext', () => {
-      agent = installFakeAgent({ surface: 'navigator' });
-      const doc = document as DocumentWithModelContext;
-      const nav = navigator as NavigatorWithModelContext;
-
-      expect(nav.modelContext).to.exist;
-      expect(doc.modelContext).to.be.undefined;
-    });
-
-    it('still registers an exposed component via the fallback path', async () => {
-      agent = installFakeAgent({ surface: 'navigator' });
-      await fixture<WmcpInput>(
-        html`<wmcp-input name="navigator-surface" expose></wmcp-input>`,
-      );
-
-      expect(agent.tools.map((t) => t.name)).to.include(
-        'fill_navigator-surface',
-      );
-    });
+  it('lists a tool an exposed component registered, as a spec Tool snapshot', async () => {
+    const agent = installFakeAgent();
+    const el = await fixture<WmcpInput>(
+      html`<wmcp-input name="email" label="Email" expose></wmcp-input>`,
+    );
+    const tool = await agent.get(el.resolvedToolName);
+    expect(tool, 'registered').to.exist;
+    expect(tool!.description).to.be.a('string').and.not.empty;
+    expect((tool!.inputSchema as any).properties.value).to.exist;
+    expect(tool!.origin).to.equal(location.origin);
+    expect(tool!.source).to.equal(window);
   });
 
-  describe('surface: "document"', () => {
-    it('stubs only document.modelContext', () => {
-      agent = installFakeAgent({ surface: 'document' });
-      const doc = document as DocumentWithModelContext;
-      const nav = navigator as NavigatorWithModelContext;
-
-      expect(doc.modelContext).to.exist;
-      expect(nav.modelContext).to.be.undefined;
-    });
-
-    it('registers an exposed component via the preferred path', async () => {
-      agent = installFakeAgent({ surface: 'document' });
-      await fixture<WmcpInput>(
-        html`<wmcp-input name="document-surface" expose></wmcp-input>`,
-      );
-
-      expect(agent.tools.map((t) => t.name)).to.include(
-        'fill_document-surface',
-      );
-    });
+  it('registers a mounted component exactly once', async () => {
+    const agent = installFakeAgent();
+    const el = await fixture<WmcpInput>(
+      html`<wmcp-input name="once" expose></wmcp-input>`,
+    );
+    const matches = (await agent.tools()).filter(
+      (t) => t.name === el.resolvedToolName,
+    );
+    expect(matches).to.have.length(1);
   });
 
-  describe('restore()', () => {
-    afterEach(() => {
-      const doc = document as DocumentWithModelContext;
-      const nav = navigator as NavigatorWithModelContext;
-      delete doc.modelContext;
-      delete nav.modelContext;
+  it('unregisters when the component disconnects', async () => {
+    const agent = installFakeAgent();
+    const el = await fixture<WmcpInput>(
+      html`<wmcp-input name="gone" expose></wmcp-input>`,
+    );
+    const name = el.resolvedToolName;
+    expect(await agent.get(name)).to.exist;
+    el.remove();
+    expect(await agent.get(name)).to.be.undefined;
+  });
+
+  it('call() goes through executeTool and returns the parsed JSON result', async () => {
+    const agent = installFakeAgent();
+    const dispose = exposeTool({
+      name: 'echo',
+      description: 'Echo the input.',
+      execute: (input) => ({ echoed: input }),
     });
+    await dispose.ready;
+    const result = await agent.call<{ echoed: unknown }>('echo', { a: 1 });
+    expect(result).to.deep.equal({ echoed: { a: 1 } });
+    dispose();
+  });
 
-    it('removes the stub when neither surface had a prior value', () => {
-      const doc = document as DocumentWithModelContext;
-      const nav = navigator as NavigatorWithModelContext;
-      expect('modelContext' in doc).to.be.false;
-      expect('modelContext' in nav).to.be.false;
+  it('call() throws for an unknown tool', async () => {
+    const agent = installFakeAgent();
+    let error: unknown;
+    try {
+      await agent.call('does-not-exist');
+    } catch (e) {
+      error = e;
+    }
+    expect(error).to.be.instanceOf(Error);
+    expect(String(error)).to.contain('does-not-exist');
+  });
 
-      agent = installFakeAgent();
-      expect('modelContext' in doc).to.be.true;
-      expect('modelContext' in nav).to.be.true;
-
-      agent.restore();
-      agent = undefined;
-
-      expect('modelContext' in doc).to.be.false;
-      expect('modelContext' in nav).to.be.false;
-    });
-
-    it('restores a pre-existing value on both surfaces', () => {
-      const doc = document as DocumentWithModelContext;
-      const nav = navigator as NavigatorWithModelContext;
-      const docSentinel = { sentinel: 'document' };
-      const navSentinel = { sentinel: 'navigator' };
-      doc.modelContext = docSentinel;
-      nav.modelContext = navSentinel;
-
-      agent = installFakeAgent();
-      expect(doc.modelContext).to.not.equal(docSentinel);
-      expect(nav.modelContext).to.not.equal(navSentinel);
-
-      agent.restore();
-      agent = undefined;
-
-      expect(doc.modelContext).to.equal(docSentinel);
-      expect(nav.modelContext).to.equal(navSentinel);
-    });
+  it('fires toolchange on the host when a component registers and unregisters', async () => {
+    const agent = installFakeAgent();
+    let changes = 0;
+    const onChange = () => {
+      changes += 1;
+    };
+    agent.modelContext.addEventListener('toolchange', onChange);
+    const el = await fixture<WmcpInput>(
+      html`<wmcp-input name="watched" expose></wmcp-input>`,
+    );
+    await agent.tools();
+    const afterRegister = changes;
+    expect(afterRegister).to.be.greaterThan(0);
+    el.remove();
+    await agent.tools();
+    expect(changes).to.be.greaterThan(afterRegister);
+    agent.modelContext.removeEventListener('toolchange', onChange);
   });
 });

@@ -32,6 +32,10 @@ jobs:
       - name: Build @webmcpui/webmcp
         run: pnpm --filter @webmcpui/webmcp build
 
+      - name: Typecheck and test @webmcpui/webmcp
+        working-directory: packages/webmcp
+        run: pnpm typecheck && pnpm test
+
       - name: Typecheck
         working-directory: packages/core
         run: pnpm typecheck

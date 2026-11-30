@@ -7,7 +7,8 @@ import {
 } from 'lit';
 import { property } from 'lit/decorators.js';
 import { WmcpAction } from './action.js';
-import type { WebMCPToolResult } from '@webmcpui/webmcp';
+import type { JSONSchema } from '@webmcpui/webmcp';
+import { toolOk, toolResultSchema, type WmcpToolResult } from '../tool-result.js';
 
 /** Where the panel sits relative to its trigger. */
 export type WmcpPopoverPlacement = 'top' | 'bottom' | 'left' | 'right';
@@ -143,13 +144,29 @@ export class WmcpPopover extends WmcpAction {
     return `Open the "${this.actionNoun}" popover.`;
   }
 
-  protected override executeTool(): WebMCPToolResult {
+  protected override toolOutputSchema(): JSONSchema {
+    return toolResultSchema(
+      {
+        open: { type: 'boolean', description: 'Whether the popover is open now.' },
+        alreadyOpen: {
+          type: 'boolean',
+          description: 'Whether it was already open before the call.',
+        },
+      },
+      ['open'],
+    );
+  }
+
+  protected override executeTool(): WmcpToolResult {
     const noun = this.actionNoun;
     if (this.open) {
-      return { content: [{ type: 'text', text: `The "${noun}" popover is already open.` }] };
+      return toolOk(`The "${noun}" popover is already open.`, {
+        open: true,
+        alreadyOpen: true,
+      });
     }
     this.show();
-    return { content: [{ type: 'text', text: `Opened the "${noun}" popover.` }] };
+    return toolOk(`Opened the "${noun}" popover.`, { open: true, alreadyOpen: false });
   }
 
   // --- Open / close -------------------------------------------------------

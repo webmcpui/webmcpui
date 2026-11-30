@@ -77,9 +77,8 @@ describe('wmcp-tabs', () => {
       const agent = installFakeAgent();
       try {
         await tabsFixture();
-        expect(agent.tools).to.have.length(0);
+        expect(await agent.tools()).to.have.length(0);
       } finally {
-        agent.restore();
       }
     });
 
@@ -96,12 +95,11 @@ describe('wmcp-tabs', () => {
         await el.updateComplete;
         await new Promise((r) => requestAnimationFrame(() => r(null)));
 
-        const tool = agent.get('switch_settings');
+        const tool = await agent.get('switch-settings');
         expect(tool).to.exist;
         const tabSchema = (tool!.inputSchema as any).properties.tab;
         expect(tabSchema.enum).to.deep.equal(['profile', 'billing']);
       } finally {
-        agent.restore();
       }
     });
 
@@ -119,13 +117,12 @@ describe('wmcp-tabs', () => {
         let detail: { value: string } | null = null;
         el.addEventListener('change', (e) => (detail = (e as CustomEvent).detail));
 
-        const result = await agent.call('switch_settings', { tab: 'billing' });
+        const result = await agent.call('switch-settings', { tab: 'billing' });
         await el.updateComplete;
         expect(el.active).to.equal('billing');
         expect(detail).to.deep.equal({ value: 'billing' });
-        expect(result.content[0]!.text).to.contain('Billing');
+        expect(result.message).to.contain('Billing');
       } finally {
-        agent.restore();
       }
     });
 
@@ -141,10 +138,9 @@ describe('wmcp-tabs', () => {
         await el.updateComplete;
         await new Promise((r) => requestAnimationFrame(() => r(null)));
 
-        expect((await agent.call('switch_settings', { tab: 'nope' })).isError).to.be.true;
-        expect((await agent.call('switch_settings', { tab: 'admin' })).isError).to.be.true;
+        expect((await agent.call('switch-settings', { tab: 'nope' })).ok).to.be.false;
+        expect((await agent.call('switch-settings', { tab: 'admin' })).ok).to.be.false;
       } finally {
-        agent.restore();
       }
     });
 
@@ -157,11 +153,10 @@ describe('wmcp-tabs', () => {
           </wmcp-tabs>
         `);
         await el.updateComplete;
-        expect(agent.tools).to.have.length(1);
+        expect(await agent.tools()).to.have.length(1);
         el.remove();
-        expect(agent.tools).to.have.length(0);
+        expect(await agent.tools()).to.have.length(0);
       } finally {
-        agent.restore();
       }
     });
   });

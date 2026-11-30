@@ -110,6 +110,9 @@ importers:
 
   packages/core:
     dependencies:
+      '@w3c/webmcp-polyfill':
+        specifier: 0.2.0
+        version: 0.2.0
       '@webmcpui/webmcp':
         specifier: workspace:*
         version: link:../webmcp
@@ -217,7 +220,29 @@ importers:
         version: 3.5.42(typescript@5.9.3)
 
   packages/webmcp:
+    dependencies:
+      webmcp-types:
+        specifier: ^0.2.1
+        version: 0.2.1
     devDependencies:
+      '@open-wc/testing':
+        specifier: ^5.0.0
+        version: 5.0.0
+      '@w3c/webmcp-polyfill':
+        specifier: ^0.2.0
+        version: 0.2.0
+      '@web/dev-server-esbuild':
+        specifier: ^2.0.0
+        version: 2.0.0
+      '@web/test-runner':
+        specifier: ^1.0.0
+        version: 1.0.0(yauzl@2.10.0)
+      '@web/test-runner-playwright':
+        specifier: ^1.0.0
+        version: 1.0.0
+      playwright:
+        specifier: ^1.62.1
+        version: 1.62.1
       tsup:
         specifier: ^8.5.1
         version: 8.5.1(jiti@2.7.0)(postcss@8.5.26)(typescript@5.9.3)(yaml@2.9.0)
@@ -2368,6 +2393,9 @@ packages:
 
   '@vue/shared@3.5.42':
     resolution: {integrity: sha512-2rPxex1jQf4jvl9MOHl6YaXCPcrNqz/FstMOEh3QWY+/OME9nQTvl9WYeCwhW7AFjaR0SnngZGlp/wkR6rkI6g==}
+
+  '@w3c/webmcp-polyfill@0.2.0':
+    resolution: {integrity: sha512-L1ZbvOuqD4zNpmwJn5YbFwAi+7hI2duqlfdDqftZcFkEPcN/nfnFCYuxPcmvCVdw9OSjQ+EZGiwkn9OgDOo3+A==}
 
   '@web/browser-logs@1.0.0':
     resolution: {integrity: sha512-hK/pDqdw8SV29QDtFaI/tjU5xBPUCZ2lfi2AnG8NoWZadRJziC5fMDZDR23yWtvqVHyrxJaogBvfOKgzMubSLg==}
@@ -6128,6 +6156,9 @@ packages:
     resolution: {integrity: sha512-BMhLD/Sw+GbJC21C/UgyaZX41nPt8bUTg+jWyDeg7e7YN4xOM05YPSIXceACnXVtqyEw/LMClUQMtMZ+PGGpqQ==}
     engines: {node: '>=20'}
 
+  webmcp-types@0.2.1:
+    resolution: {integrity: sha512-KhOslVjfP4Oy8QvRPrsSppxiBTs3NyLU2qFPR/IWdwtsxol/o5eOj5TZQf+DXLwmz1bTQ7AliRBAVxZS0MrJWg==}
+
   webpack-virtual-modules@0.6.2:
     resolution: {integrity: sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ==}
 
@@ -8688,6 +8719,10 @@ snapshots:
       '@vue/shared': 3.5.42
 
   '@vue/shared@3.5.42': {}
+
+  '@w3c/webmcp-polyfill@0.2.0':
+    dependencies:
+      webmcp-types: 0.2.1
 
   '@web/browser-logs@1.0.0':
     dependencies:
@@ -13214,6 +13249,8 @@ snapshots:
   webidl-conversions@7.0.0: {}
 
   webidl-conversions@8.0.1: {}
+
+  webmcp-types@0.2.1: {}
 
   webpack-virtual-modules@0.6.2: {}
 

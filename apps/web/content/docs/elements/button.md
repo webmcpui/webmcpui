@@ -29,7 +29,8 @@ Both a real click and an agent's tool call route through the same inner button, 
 | `type` | `string` | `button` | `button`, `submit`, or `reset`. `submit`/`reset` act on the containing form. |
 | `disabled` | `boolean` | `false` | Disables the button for humans and agents alike (reflected). |
 | `label` | `string` | — | Accessible name. Falls back to the slotted text; set it for icon-only buttons. |
-| `name` | `string` | — | Identifier used for the default tool name (`click_<name>`). |
+| `name` | `string` | — | Identifier used for the default tool name: `click-<name>`, or `submit-<name>` / `reset-<name>` for those `type`s. |
+| `consequential` | `boolean` | `false` | Mark the tool `consequentialHint: true` so the agent confirms first. Submit buttons already are. |
 | `expose` | `boolean` | `false` | Register a [WebMCP tool](/docs/webmcp) that activates this button. |
 | `tool-name` | `string` | — | Override the generated tool name. |
 | `tool-description` | `string` | — | Override the generated tool description. |
@@ -54,7 +55,7 @@ A native `<button type="submit">` inside a shadow root can't reach the page's fo
 
 ## Tool shape
 
-The exposed tool takes **no arguments** — calling it *is* the action:
+The tool is named by **outcome, not mechanics**, following Chrome's WebMCP guidance: a plain button is `click-<name>` ("Click the "Save" button."), a `type="submit"` button is `submit-<name>` ("Submit the form using the "Book" button."), and a `type="reset"` button is `reset-<name>`. It takes **no arguments** — calling it *is* the action:
 
 ```json
 {
@@ -77,7 +78,15 @@ In every message below, `<noun>` is the button's `label`, else its trimmed text 
 | `type="reset"`, inside a form | success | `Clicked the "<noun>" button and reset the form.` |
 | `type="reset"`, not inside a form | error | `Clicked the "<noun>" button, but it is not inside a form — nothing was reset.` |
 
-"error" means the result comes back with `isError: true`, so an agent orchestrator can branch on it without parsing the message text. Note that in the "not inside a form" cases the click still runs — light-DOM `click` handlers fire as normal — only the form step is skipped.
+Results are plain objects, declared in the tool's `outputSchema`, so an agent can branch without parsing the message:
+
+```json
+{ "ok": true, "message": "Clicked the \"Book\" button and submitted the form.", "clicked": true, "submitted": true }
+```
+
+"error" means `ok: false` plus an `error` reason (`"Form failed validation."`, `"Not inside a form."`). `clicked` says whether the activation ran at all; `submitted` / `reset` say whether the form step happened. Note that in the "not inside a form" cases the click still runs — light-DOM `click` handlers fire as normal — only the form step is skipped.
+
+A `type="submit"` button registers with the spec annotation `consequentialHint: true`, telling the agent to confirm with the user before calling it. Add the `consequential` attribute to mark any other button the same way (a "Delete" button, say).
 
 ## Theming
 

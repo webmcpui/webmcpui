@@ -26,4 +26,4 @@ A multi-line text control. Shares every [common attribute](/docs/elements/input#
 | --- | --- | --- | --- |
 | `rows` | `number` | `3` | Visible rows of text. |
 
-The exposed WebMCP tool is `fill_<name>` with a single string `value` argument, identical to `<wmcp-input>`.
+The exposed WebMCP tool is `fill-<name>` with a single string `value` argument, identical to `<wmcp-input>`.

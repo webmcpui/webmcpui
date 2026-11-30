@@ -14,6 +14,28 @@ discipline). Claude supports both and keeps this doc current.
 
 ---
 
+## How we decide
+
+Every decision in this project is viewed through one lens: **match the official
+WebMCP standard, embrace the community.** Concretely:
+
+- Prefer what the spec and the reference implementations (Chrome, Edge, the W3C
+  polyfill) do over what is familiar from adjacent ecosystems such as MCP's wire
+  format.
+- Build on and contribute to the working group's own artifacts (the spec,
+  `webmcp-types`, `@w3c/webmcp-polyfill`) rather than fork or invent. When they
+  fall short, file the issue and the patch upstream.
+- Use spec vocabulary verbatim in our own API surface; don't add concepts the
+  spec doesn't have.
+- Where the spec is silent (shadow DOM, declarative forms after Oct 2026), fill
+  the gap in a way the working group could adopt, and say so.
+
+For each open call below, state the options, apply the lens, and record which
+recommendations hold and which change under it. Worked example:
+[`webmcp-gap-analysis.md` §4](./webmcp-gap-analysis.md#4-decisions--recommended-through-the-projects-decision-lens).
+
+---
+
 ## 1. Do the `@webmcpui/react` / `@webmcpui/vue` wrapper packages earn their keep?
 
 **Where we are:** both shipped in 0.3.0/0.3.1 (thin typed wrappers over the

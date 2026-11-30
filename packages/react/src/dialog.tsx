@@ -7,7 +7,7 @@ defineOnce(WmcpDialog.tagName, WmcpDialog);
 
 /**
  * `<Dialog>` — a typed React wrapper over `<wmcp-dialog>`. The modal behavior
- * (native `<dialog>`, focus trap, WebMCP `open_*` exposure) lives in core.
+ * (native `<dialog>`, focus trap, WebMCP `open-*` exposure) lives in core.
  * Drive it with the `open` prop or a `ref` (`ref.current.show()` / `.close()`);
  * `onOpen` / `onClose` fire on state changes.
  */

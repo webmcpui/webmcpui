@@ -24,7 +24,7 @@ function cancel() {
 }
 
 function refreshTool() {
-  const t = agent?.get('confirm_booking');
+  const t = agent?.get('confirm-booking');
   if (t) tool.value = { name: t.name, description: t.description, schema: t.inputSchema };
 }
 
@@ -43,10 +43,10 @@ function reset() {
 async function runAgent() {
   if (!agent || running.value) return;
   running.value = true;
-  log.value = [{ role: 'agent', text: 'call confirm_booking()' }];
+  log.value = [{ role: 'agent', text: 'call confirm-booking()' }];
   try {
-    const result = await agent.call('confirm_booking');
-    log.value.push({ role: 'tool', text: result.content.map((c) => c.text).join(' ') });
+    const result = await agent.call('confirm-booking');
+    log.value.push({ role: 'tool', text: describeToolResult(result) });
   } catch (err) {
     log.value.push({ role: 'tool', text: String(err) });
   } finally {
@@ -85,7 +85,7 @@ onBeforeUnmount(() => agent?.restore());
         ref="dialogRef"
         name="booking"
         label="Confirm booking"
-        tool-name="confirm_booking"
+        tool-name="confirm-booking"
         tool-description="Open the booking confirmation for the user to review and confirm."
         expose
       >

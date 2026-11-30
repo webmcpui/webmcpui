@@ -54,10 +54,10 @@ Opt in with the `expose` attribute. The element registers a WebMCP tool on conne
 
 ```html
 <wmcp-input label="Email" name="email" type="email" expose></wmcp-input>
-<!-- registers a "fill_email" tool an agent can call -->
+<!-- registers a "fill-email" tool an agent can call -->
 ```
 
-It's feature-detected against `document.modelContext` (the WebMCP API) — a complete no-op when no agent host is present, so the control is always a good form control first. See [the docs](https://webmcpui.com/docs/webmcp) for details.
+It's feature-detected against `document.modelContext` (the WebMCP API, available on secure contexts only) — a complete no-op when no agent host is present, so the control is always a good form control first. See [the docs](https://webmcpui.com/docs/webmcp) for details.
 
 ## What ships
 
@@ -80,7 +80,7 @@ This is a pnpm + Turborepo monorepo; the [webmcpui.com](https://webmcpui.com) si
 
 ## Status
 
-WebMCP is early — in a public origin trial in Chrome 149+ — and the API surface is still shifting. Everything here is additive and feature-detected, so adopting webmcpui costs nothing today and lights up as hosts ship. Expect breaking changes before 1.0.
+WebMCP is a [W3C Web Machine Learning CG](https://github.com/webmachinelearning/webmcp) draft, shipping behind origin trials in **Chrome 149–162** and **Edge 150+** (through March 2027), with no Intent to Ship yet. The API is `document.modelContext` only (the earlier `navigator.modelContext` was removed in Chrome 152). Everything here is additive and feature-detected, so adopting webmcpui costs nothing today and lights up as hosts ship. We track the spec closely — see [`docs/webmcp-gap-analysis.md`](./docs/webmcp-gap-analysis.md) — and expect breaking changes before 1.0 as it settles.
 
 ## License
 

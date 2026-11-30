@@ -110,9 +110,8 @@ describe('wmcp-dialog', () => {
       const agent = installFakeAgent();
       try {
         await fixture<WmcpDialog>(html`<wmcp-dialog name="booking"></wmcp-dialog>`);
-        expect(agent.tools).to.have.length(0);
+        expect(await agent.tools()).to.have.length(0);
       } finally {
-        agent.restore();
       }
     });
 
@@ -127,17 +126,16 @@ describe('wmcp-dialog', () => {
         await el.updateComplete;
         await new Promise((r) => requestAnimationFrame(() => r(null)));
 
-        const tool = agent.get('open_booking');
+        const tool = await agent.get('open-booking');
         expect(tool).to.exist;
         expect((tool!.inputSchema as any).properties).to.deep.equal({});
 
-        const result = await agent.call('open_booking');
+        const result = await agent.call('open-booking');
         await el.updateComplete;
         expect(el.open).to.be.true;
         expect(el.shadowRoot!.querySelector('dialog')!.open).to.be.true;
-        expect(result.content[0]!.text).to.contain('Opened');
+        expect(result.message).to.contain('Opened');
       } finally {
-        agent.restore();
       }
     });
 
@@ -145,18 +143,17 @@ describe('wmcp-dialog', () => {
       const agent = installFakeAgent();
       try {
         const el = await fixture<WmcpDialog>(
-          html`<wmcp-dialog name="x" tool-name="show_terms" open expose
+          html`<wmcp-dialog name="x" tool-name="show-terms" open expose
             >Terms</wmcp-dialog
           >`,
         );
         await el.updateComplete;
         await new Promise((r) => requestAnimationFrame(() => r(null)));
 
-        expect(agent.get('show_terms')).to.exist;
-        const result = await agent.call('show_terms');
-        expect(result.content[0]!.text).to.contain('already open');
+        expect(await agent.get('show-terms')).to.exist;
+        const result = await agent.call('show-terms');
+        expect(result.message).to.contain('already open');
       } finally {
-        agent.restore();
       }
     });
 
@@ -167,12 +164,11 @@ describe('wmcp-dialog', () => {
           html`<wmcp-dialog name="booking" expose></wmcp-dialog>`,
         );
         await el.updateComplete;
-        expect(agent.tools).to.have.length(1);
+        expect(await agent.tools()).to.have.length(1);
 
         el.remove();
-        expect(agent.tools).to.have.length(0);
+        expect(await agent.tools()).to.have.length(0);
       } finally {
-        agent.restore();
       }
     });
   });

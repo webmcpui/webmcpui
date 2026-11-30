@@ -7,7 +7,7 @@ defineOnce(WmcpTabs.tagName, WmcpTabs);
 
 /**
  * `<Tabs>` — a typed React wrapper over `<wmcp-tabs>`. Holds the persistent
- * `active` tab and exposes the WebMCP `switch_*` tool (in core). Pass the
+ * `active` tab and exposes the WebMCP `switch-*` tool (in core). Pass the
  * panels as children (`<section tab="…" tab-label="…">`); read/track the active
  * tab via the `active` prop and `onChange`.
  */

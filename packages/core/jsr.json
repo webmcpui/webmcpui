@@ -7,7 +7,7 @@
     "./testing": "./src/testing.ts"
   },
   "dependencies": {
-    "@webmcpui/webmcp": "jsr:@webmcpui/webmcp@^1.0.0-beta.1"
+    "@webmcpui/webmcp": "jsr:@webmcpui/webmcp@^0.4.0"
   },
   "publish": {
     "include": [
@@ -18,5 +18,9 @@
     "exclude": [
       "src/**/*.test.ts"
     ]
+  },
+  "imports": {
+    "@w3c/webmcp-polyfill": "npm:@w3c/webmcp-polyfill@^0.2.0",
+    "webmcp-types": "npm:webmcp-types@^0.2.1"
   }
 }

@@ -33,7 +33,11 @@ export {
   WmcpRadioGroup,
   type WmcpRadioOption,
 } from './elements/radio.js';
-export { WmcpExposable } from './elements/exposable.js';
+export {
+  WmcpExposable,
+  TOOL_NAME_SEPARATOR,
+  joinToolName,
+} from './elements/exposable.js';
 export { WmcpAction } from './elements/action.js';
 export {
   WmcpButton,
@@ -69,13 +73,29 @@ export { defineComponents } from './register.js';
 // WebMCP exposure layer
 export {
   exposeTool,
+  getModelContext,
+  isValidToolName,
   isWebMCPAvailable,
+  sanitizeToolName,
+  whenToolsReady,
+  type ExposeToolOptions,
   type JSONSchema,
+  type ToolDisposer,
+  type WebMCP,
+  type WebMCPToolAnnotations,
   type WebMCPToolDefinition,
+  type WebMCPToolExecuteOptions,
   type WebMCPToolResult,
   type WebMCPToolResultContent,
-  type ToolDisposer,
-} from "@webmcpui/webmcp";
+} from '@webmcpui/webmcp';
+
+// Tool results
+export {
+  toolOk,
+  toolFailed,
+  toolResultSchema,
+  type WmcpToolResult,
+} from './tool-result.js';
 
 // Standard Schema validation
 export {

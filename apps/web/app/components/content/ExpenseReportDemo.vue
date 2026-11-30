@@ -79,11 +79,11 @@ async function onSend(text: string) {
       return;
     }
     agent.note('Reading the receipt into the expense form.');
-    if (vendor) await agent.call('fill_vendor', { value: vendor });
-    await agent.call('fill_amount', { value: Number(amount) });
-    if (date) await agent.call('fill_date', { value: date });
-    await agent.call('fill_category', { value: category });
-    await agent.call('add_expense');
+    if (vendor) await agent.call('fill-vendor', { value: vendor });
+    await agent.call('fill-amount', { value: Number(amount) });
+    if (date) await agent.call('fill-date', { value: date });
+    await agent.call('fill-category', { value: category });
+    await agent.call('add-expense');
   });
 }
 
@@ -184,7 +184,7 @@ onBeforeUnmount(() => agent.destroy());
             variant="primary"
             expose
             name="expense"
-            tool-name="add_expense"
+            tool-name="add-expense"
             tool-description="Add the filled-in expense to the report."
             @click="addExpense"
           >

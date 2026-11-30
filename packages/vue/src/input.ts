@@ -10,7 +10,7 @@ defineOnce(WmcpInput.tagName, WmcpInput);
 
 /**
  * `<Input>` — a typed Vue wrapper over `<wmcp-input>` with `v-model` support.
- * Form association, Standard Schema validation, and WebMCP `fill_*` exposure
+ * Form association, Standard Schema validation, and WebMCP `fill-*` exposure
  * live in core; this maps `v-model` to the element's `value` and re-emits
  * `input` / `change`.
  *

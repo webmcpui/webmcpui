@@ -83,20 +83,20 @@ containing `<form>` via `ElementInternals`.
 ## WebMCP exposure
 
 Opt in with `expose`. The element registers an imperative WebMCP tool on connect
-and unregisters on disconnect. It is feature-detected — preferring
-`document.modelContext` (canonical as of the Chrome 149+ origin trial) and
-falling back to the deprecated `navigator.modelContext` — and a complete no-op
-when no host is present, so the element is always a good control first.
+and unregisters on disconnect. It is feature-detected against
+`document.modelContext` (the only WebMCP entry point; `navigator.modelContext`
+was removed in Chrome 152) and a complete no-op when no host is present, so the
+element is always a good control first.
 
 ```html
 <!-- form control → a "fill" tool that sets a value -->
 <wmcp-input label="Email" name="email" expose></wmcp-input>
 
 <!-- interaction primitive → an "action" tool the agent can trigger -->
-<wmcp-button tool-name="book_appointment" expose>Book</wmcp-button>
+<wmcp-button tool-name="book-appointment" expose>Book</wmcp-button>
 
 <!-- a menu → a parameterized action (the agent picks which item) -->
-<wmcp-menu name="row_action" label="Actions" expose>
+<wmcp-menu name="row-action" label="Actions" expose>
   <option value="edit">Edit</option>
   <option value="delete">Delete</option>
 </wmcp-menu>
@@ -107,17 +107,19 @@ or _open_ a dialog, but submitting/confirming is the person's to make.
 
 ## Testing without a real agent
 
-No mainstream agent calls WebMCP broadly yet, so `@webmcpui/core/testing` ships a
-fake host to exercise exposure end to end:
+Most browsers have no WebMCP host yet, so `@webmcpui/core/testing` installs the
+[W3C WebMCP polyfill](https://github.com/w3c-oss/webmcp-polyfill) and hands you
+a handle that drives it the way an agent does (`getTools()` / `executeTool()`).
+On a browser that has a native host, the same handle drives that instead:
 
 ```ts
 import { installFakeAgent } from '@webmcpui/core/testing';
 
 const agent = installFakeAgent();
-// ... connect a <wmcp-input expose> / <wmcp-button expose> ...
-await agent.call('fill_email', { value: 'agent@webmcpui.com' });
-await agent.call('click_button');
-agent.restore();
+// ... connect a <wmcp-input name="email" expose> / <wmcp-button name="save" expose> ...
+const result = await agent.call('fill-email', { value: 'agent@webmcpui.com' });
+// → { ok: true, message: 'Set "Email" to "agent@webmcpui.com".', field: 'Email', value: '…', valid: true }
+await agent.call('click-save');
 ```
 
 ## Documentation
@@ -131,7 +133,7 @@ Full docs, live demos for every element, and `llms.txt` at
 pnpm build        # tsup → dist/ (ESM + IIFE + d.ts)
 pnpm typecheck    # tsc --noEmit
 pnpm test         # @web/test-runner in real Chromium
-pnpm test:smoke   # node smoke check against the built dist
+pnpm test:node    # jsdom partial-DOM lane against the built dist
 ```
 
 Tests run in a genuine browser via the Playwright launcher — native form

@@ -3,7 +3,7 @@ import { installFakeAgent, type FakeAgent } from '@webmcpui/core/testing';
 
 // The one component whose agent surface is *perceiving*, not actuating. Page
 // code throws toasts the way it always has; the agent reads them back via
-// `read_notifications` — the machine-readable twin of the aria-live region.
+// `read-notifications` — the machine-readable twin of the aria-live region.
 
 const tool = ref<{ name: string; description: string; schema: unknown } | null>(null);
 const log = ref<{ role: 'agent' | 'tool' | 'user'; text: string }[]>([]);
@@ -25,7 +25,7 @@ function throwEvent(i: number) {
 }
 
 function refreshTool() {
-  const t = agent?.get('read_notifications');
+  const t = agent?.get('read-notifications');
   if (t) tool.value = { name: t.name, description: t.description, schema: t.inputSchema };
 }
 
@@ -44,10 +44,10 @@ function reset() {
 async function runAgent() {
   if (!agent || running.value) return;
   running.value = true;
-  log.value.push({ role: 'agent', text: 'call read_notifications()' });
+  log.value.push({ role: 'agent', text: 'call read-notifications()' });
   try {
-    const result = await agent.call('read_notifications');
-    log.value.push({ role: 'tool', text: result.content.map((c) => c.text).join(' ') });
+    const result = await agent.call('read-notifications');
+    log.value.push({ role: 'tool', text: describeToolResult(result) });
   } catch (err) {
     log.value.push({ role: 'tool', text: String(err) });
   } finally {
@@ -62,7 +62,7 @@ onBeforeUnmount(() => agent?.restore());
   <DemoStage
     url="checkout.example.com"
     title="Toast — notifications the agent can read"
-    description="The page throws the toast; the agent perceives it via read_notifications, not by posting it."
+    description="The page throws the toast; the agent perceives it via read-notifications, not by posting it."
     icon="lucide:bell"
     :tool="tool"
     :log="log"

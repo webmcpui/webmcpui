@@ -19,6 +19,7 @@ import { WmcpAvatar } from './elements/avatar.js';
 import { WmcpCard } from './elements/card.js';
 import { WmcpSkeleton } from './elements/skeleton.js';
 import { WmcpSpinner } from './elements/spinner.js';
+import { whenToolsReady } from '@webmcpui/webmcp';
 
 interface WmcpElementCtor {
   readonly tagName: string;
@@ -62,4 +63,22 @@ export function defineComponents(): void {
       customElements.define(ctor.tagName, ctor);
     }
   }
+  // Elements register their tools in connectedCallback, which runs on upgrade
+  // — after this call, and after an agent that snapshots `getTools()` on load
+  // may already have looked. Tell the host (spec `waitForToolsUntil`, Chrome
+  // 160+) to hold "tools ready" until the document has parsed and the
+  // upgrades have had a frame to run. No-op without a host.
+  whenToolsReady(
+    new Promise<void>((resolve) => {
+      const settle = () =>
+        typeof requestAnimationFrame === 'function'
+          ? requestAnimationFrame(() => resolve())
+          : resolve();
+      if (typeof document !== 'undefined' && document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', settle, { once: true });
+      } else {
+        settle();
+      }
+    }),
+  );
 }

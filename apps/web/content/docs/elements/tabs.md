@@ -40,7 +40,7 @@ The active panel is shown; the rest get `hidden`. Keyboard follows the ARIA tabs
 | --- | --- | --- | --- |
 | `active` | `string` | first tab | The value of the active tab (reflected — the persistent state). |
 | `label` | `string` | — | Accessible name for the tablist, and the noun in the tool description. |
-| `name` | `string` | — | Identifier used for the default tool name (`switch_<name>`). |
+| `name` | `string` | — | Identifier used for the default tool name (`switch-<name>`). |
 | `expose` | `boolean` | `false` | Register a [WebMCP tool](/docs/webmcp) that switches the active tab. |
 | `tool-name` | `string` | — | Override the generated tool name. |
 | `tool-description` | `string` | — | Override the generated tool description. |
@@ -61,7 +61,7 @@ The tool takes the tab to switch to, constrained to the enabled values:
 }
 ```
 
-The `enum` tracks the live tabs, and the result reports which tab is now active — so an agent can read the state it just set. Switching to an unknown or disabled tab returns an error result.
+The `enum` tracks the live tabs, and the result's `active` field reports which tab is now active — so an agent can read the state it just set. Switching to an unknown or disabled tab returns `ok: false` with an `error`.
 
 ## Theming
 

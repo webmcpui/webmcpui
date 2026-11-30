@@ -14,7 +14,7 @@ A menu button. Its exposed action is the first **parameterized** one in the libr
 The popup uses the native Popover API (top layer, light-dismiss, Escape, and anchored positioning), with arrow-key roving focus over the items. Selecting one — by click, keyboard, or agent — fires a composed `select` event and closes the menu. A menu **dispatches actions; it does not hold a value.**
 
 ```html
-<wmcp-menu name="row_action" label="Row actions" expose>
+<wmcp-menu name="row-action" label="Row actions" expose>
   <option value="duplicate">Duplicate</option>
   <option value="archive">Archive</option>
   <option value="delete">Delete</option>
@@ -44,7 +44,7 @@ When `items` is non-empty it takes precedence over the children. Disabled items 
 | `label` | `string` | — | Trigger text and the menu's accessible name. |
 | `items` | `WmcpMenuItem[]` | `[]` | Items as data (property only); overrides `<option>` children. |
 | `open` | `boolean` | `false` | Whether the popup is open (reflected; driven by the trigger). |
-| `name` | `string` | — | Identifier used for the default tool name (`select_<name>`). |
+| `name` | `string` | — | Identifier used for the default tool name (`select-<name>`). |
 | `expose` | `boolean` | `false` | Register a [WebMCP tool](/docs/webmcp) that selects an item. |
 | `tool-name` | `string` | — | Override the generated tool name. |
 | `tool-description` | `string` | — | Override the generated tool description. |
@@ -65,7 +65,7 @@ The tool takes one argument — the item to pick, constrained to the enabled val
 }
 ```
 
-The `enum` tracks the live item set: change `items` and the tool re-registers with the new values. Selecting an unknown or disabled item returns an error result.
+The `enum` tracks the live item set: change `items` and the tool re-registers with the new values. Selecting an unknown or disabled item returns `ok: false` with an `error`; success returns `selected` with the item's value.
 
 ## Theming
 

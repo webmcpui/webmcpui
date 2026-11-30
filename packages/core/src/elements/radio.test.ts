@@ -205,17 +205,16 @@ describe('wmcp-radio-group', () => {
         `);
         await el.updateComplete;
 
-        const tool = agent.get('fill_size');
+        const tool = await agent.get('fill-size');
         expect(tool).to.exist;
         const valueSchema = (tool!.inputSchema as any).properties.value;
         expect(valueSchema.enum).to.deep.equal(['s', 'm']);
 
-        const result = await agent.call('fill_size', { value: 'm' });
+        const result = await agent.call('fill-size', { value: 'm' });
         await el.updateComplete;
         expect(el.value).to.equal('m');
-        expect(result.content[0]!.text).to.contain('m');
+        expect(result.message).to.contain('m');
       } finally {
-        agent.restore();
       }
     });
   });

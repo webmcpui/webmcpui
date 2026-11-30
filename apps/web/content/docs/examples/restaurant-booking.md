@@ -18,10 +18,10 @@ order: 3
 
 | Tool | Kind | What it does |
 | --- | --- | --- |
-| `fill_day` | Element (`<wmcp-select expose>`) | Sets the day — enum of Monday–Sunday |
-| `fill_time` | Element (`<wmcp-select expose>`) | Sets the time — enum of open slots |
-| `fill_party_size` | Element (`<wmcp-select expose>`) | Sets the guest count — enum of 1–8 |
-| `confirm_reservation` | Element (`<wmcp-dialog expose>`) | Opens the summary for the human to confirm |
+| `fill-day` | Element (`<wmcp-select expose>`) | Sets the day — enum of Monday–Sunday |
+| `fill-time` | Element (`<wmcp-select expose>`) | Sets the time — enum of open slots |
+| `fill-party-size` | Element (`<wmcp-select expose>`) | Sets the guest count — enum of 1–8 |
+| `confirm-reservation` | Element (`<wmcp-dialog expose>`) | Opens the summary for the human to confirm |
 
 ## How it works
 
