@@ -1,0 +1,6 @@
+# Cloudflare Pages redirects (copied to the site root at build).
+#
+# Canonical host is the apex. Once www.webmcpui.com is attached to the Pages
+# project as a custom domain, send it to the apex so there is one origin for
+# search, analytics, and the WebMCP origin-trial tokens.
+https://www.webmcpui.com/* https://webmcpui.com/:splat 301
