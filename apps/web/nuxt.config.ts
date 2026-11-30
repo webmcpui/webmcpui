@@ -18,10 +18,12 @@ const isProdBuild = process.env.NODE_ENV === 'production';
  * WebMCP origin-trial tokens (see app.head.meta below).
  * - Chrome, https://webmcpui.com (+ subdomains), expires 2027-03-30
  * - Chrome, https://webmcpui.pages.dev (+ subdomains: PR previews), expires 2027-03-30
+ * - Edge, https://webmcpui.com (+ subdomains), expires 2027-01-14
  */
 const ORIGIN_TRIAL_TOKENS = [
   'Agpq2qx4bPSK2E+mZoxRMM/rigXkxH/67UGcVDGt1C7XMkxkDg/54todf16iGx/JzDyLpYc0ahUeGtl/qAQHiQ8AAABfeyJvcmlnaW4iOiJodHRwczovL3dlYm1jcHVpLmNvbTo0NDMiLCJmZWF0dXJlIjoiV2ViTUNQIiwiZXhwaXJ5IjoxODA2MzY0ODAwLCJpc1N1YmRvbWFpbiI6dHJ1ZX0=',
   'Ar8pDtBg5aojOl6ikszObS87VQck2wNI2wvkAjX+Ba3pJe+Uou52Y2Wio6Vp2CFUuPo+3m1cOZewkt2TAmmD+gwAAABleyJvcmlnaW4iOiJodHRwczovL3dlYm1jcHVpLnBhZ2VzLmRldjo0NDMiLCJmZWF0dXJlIjoiV2ViTUNQIiwiZXhwaXJ5IjoxODA2MzY0ODAwLCJpc1N1YmRvbWFpbiI6dHJ1ZX0=',
+  'A5YyxfLgv+4SY8dOnQPhG+HUdFvnWjbokGHiynSWK8++39VJAYsD+2Te9yGVJVwIhSg3FnkbmXO87Xh35+jMJqkAAABfeyJvcmlnaW4iOiJodHRwczovL3dlYm1jcHVpLmNvbTo0NDMiLCJmZWF0dXJlIjoiV2ViTUNQIiwiZXhwaXJ5IjoxNzk5OTU2OTQwLCJpc1N1YmRvbWFpbiI6dHJ1ZX0=',
 ];
 
 export default defineNuxtConfig({
