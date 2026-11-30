@@ -98,6 +98,10 @@ export class WmcpCheckbox extends WmcpFormControl {
     return 'Please check this box.';
   }
 
+  protected override get toolParameterKey(): string {
+    return 'checked';
+  }
+
   protected override toolInputSchema(): JSONSchema {
     return {
       type: 'object',

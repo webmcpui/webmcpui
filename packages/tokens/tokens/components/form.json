@@ -1,0 +1,10 @@
+{
+  "components": {
+    "form": {
+      "agent-ring": { "$type": "color", "$value": "{base.ring}" },
+      "agent-ring-width": { "$type": "dimension", "$value": "2px" },
+      "agent-ring-offset": { "$type": "dimension", "$value": "4px" },
+      "agent-ring-radius": { "$type": "dimension", "$value": "{base.radius}" }
+    }
+  }
+}

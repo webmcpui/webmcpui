@@ -69,6 +69,10 @@ It's feature-detected against `document.modelContext` (the WebMCP API, available
 
 `<wmcp-button>` · `<wmcp-dialog>` · `<wmcp-menu>` · `<wmcp-tabs>` · `<wmcp-popover>` · `<wmcp-toast>`
 
+**Form-level tool** — expose a whole form as _one_ tool the agent fills in a single call, with a schema synthesized the way Chrome's declarative API does it:
+
+`<wmcp-form>` (and, for any plain `<form>` on any page, `exposeForm()` from `@webmcpui/webmcp/forms`)
+
 ## Packages
 
 | Package | Registry | What |

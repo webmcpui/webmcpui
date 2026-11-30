@@ -9,6 +9,7 @@ import { WmcpMenu } from './elements/menu.js';
 import { WmcpTabs } from './elements/tabs.js';
 import { WmcpPopover } from './elements/popover.js';
 import { WmcpToast } from './elements/toast.js';
+import { WmcpForm } from './elements/form.js';
 import { WmcpSwitch } from './elements/switch.js';
 import { WmcpBadge } from './elements/badge.js';
 import { WmcpSeparator } from './elements/separator.js';
@@ -40,6 +41,7 @@ const elements: WmcpElementCtor[] = [
   WmcpTabs,
   WmcpPopover,
   WmcpToast,
+  WmcpForm,
   WmcpSwitch,
   WmcpBadge,
   WmcpSeparator,

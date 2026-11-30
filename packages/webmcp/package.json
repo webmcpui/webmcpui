@@ -18,13 +18,19 @@
     "modelcontext",
     "model-context",
     "ai-agents",
-    "browser-agents"
+    "browser-agents",
+    "declarative-forms",
+    "polyfill"
   ],
   "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./forms": {
+      "types": "./dist/forms.d.ts",
+      "import": "./dist/forms.js"
     }
   },
   "files": [
