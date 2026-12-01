@@ -61,8 +61,6 @@ const installCdn = `<link rel="stylesheet"
 
 const tab = ref<'build' | 'cdn'>('build');
 
-const trustedBy = ['Webflow', 'WordPress', 'Astro', 'Vite', 'Next.js', 'Nuxt'];
-
 // Phase 2 — interaction primitives. Each exposes an *action* (or, for toast, a
 // *reading*) rather than a form value.
 const interaction = [
@@ -224,26 +222,6 @@ const examples = [
             />
           </template>
         </ClientOnly>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== TRUST STRIP ===================== -->
-  <section class="px-6 pt-20">
-    <div class="mx-auto max-w-5xl">
-      <p class="text-center text-xs uppercase tracking-widest text-muted-foreground">
-        Drops into anything that renders HTML
-      </p>
-      <div
-        class="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-4"
-      >
-        <span
-          v-for="name in trustedBy"
-          :key="name"
-          class="font-mono text-sm font-medium text-muted-foreground/70"
-        >
-          {{ name }}
-        </span>
       </div>
     </div>
   </section>
