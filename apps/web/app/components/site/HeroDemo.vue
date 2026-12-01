@@ -22,8 +22,8 @@ const SAMPLES = [
 ];
 let sample = 0;
 
-function refreshTool() {
-  const t = agent?.get('fill-email');
+async function refreshTool() {
+  const t = await agent?.get('fill-email');
   if (t) {
     tool.value = {
       name: t.name,
@@ -55,10 +55,8 @@ onMounted(async () => {
   await nextTick();
   // Let the custom element upgrade + connectedCallback register its tool.
   await new Promise((r) => requestAnimationFrame(() => r(null)));
-  refreshTool();
+  await refreshTool();
 });
-
-onBeforeUnmount(() => agent?.restore());
 </script>
 
 <template>
