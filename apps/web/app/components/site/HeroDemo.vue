@@ -8,8 +8,11 @@ import type { FormToolResult, WmcpDatePicker } from '@webmcpui/core';
 // stop at the consent line so the person confirms. The only stand-in is the
 // language understanding — a few regexes instead of a model — and the panel
 // says so. Everything the agent "sees" is exactly what Chrome's agent sees.
+//
+// The right-hand panel is a chat: the person's messages, the agent's replies,
+// and inside each reply an activity card that shows the loop step by step.
 
-type Phase = 'request' | 'discover' | 'plan' | 'act' | 'handoff' | 'confirm';
+type Phase = 'discover' | 'plan' | 'act' | 'handoff' | 'confirm';
 type StepState = 'todo' | 'active' | 'done' | 'warn';
 
 interface Step {
@@ -19,6 +22,14 @@ interface Step {
   detail: string; // what happened this run
   state: StepState;
 }
+
+type Message =
+  | { id: number; role: 'user'; kind: 'text'; text: string }
+  | { id: number; role: 'assistant'; kind: 'text'; text: string }
+  | { id: number; role: 'assistant'; kind: 'activity'; steps: Step[] }
+  | { id: number; role: 'assistant'; kind: 'question'; text: string; answers: { label: string; text: string }[]; answered: boolean }
+  | { id: number; role: 'assistant'; kind: 'handoff'; text: string; done: boolean }
+  | { id: number; role: 'assistant'; kind: 'confirm'; text: string };
 
 interface ToolInfo {
   name: string;
@@ -39,12 +50,13 @@ const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 
 const FORM_TOOL = 'fill-reservation';
 const TOAST_TOOL = 'read-notifications';
 const CLOSED_DAY = 'mon';
+const GREETING = 'Hi! I can book a table at this bistro for you. Tell me when and for how many.';
 
-const SAMPLES = [
-  { label: '“Book a table for 4 on Friday at 7”', text: 'Book a table for 4 on Friday at 7' },
-  { label: '“Table for 2 tomorrow at 6:30”', text: 'Table for 2 tomorrow at 6:30' },
-  { label: '“Friday at 7 please”', text: 'Friday at 7 please' },
-  { label: '“Dinner for 4 on Monday at 8”', text: 'Dinner for 4 on Monday at 8' },
+const SUGGESTIONS = [
+  'Book a table for 4 on Friday at 7',
+  'Table for 2 tomorrow at 6:30',
+  'Friday at 7 please',
+  'Dinner for 4 on Monday at 8',
 ];
 
 const iso = (d: Date) =>
@@ -68,12 +80,11 @@ const longDate = (s: string) => {
 
 function freshSteps(): Step[] {
   return [
-    { id: 'request', title: 'Request', what: 'A person says what they want.', detail: '', state: 'todo' },
-    { id: 'discover', title: 'Discover', what: 'The agent asks the page which tools it offers.', detail: '', state: 'todo' },
-    { id: 'plan', title: 'Plan', what: 'It maps the request onto the tool’s published schema.', detail: '', state: 'todo' },
-    { id: 'act', title: 'Act', what: 'One tool call fills the live form and returns a result.', detail: '', state: 'todo' },
-    { id: 'handoff', title: 'Hand off', what: 'The agent stops. Submitting is the person’s decision.', detail: '', state: 'todo' },
-    { id: 'confirm', title: 'Confirm', what: 'It reads the page’s own notification to verify the outcome.', detail: '', state: 'todo' },
+    { id: 'discover', title: 'Discover', what: 'Ask the page which tools it offers', detail: '', state: 'todo' },
+    { id: 'plan', title: 'Plan', what: 'Map the request onto the published schema', detail: '', state: 'todo' },
+    { id: 'act', title: 'Act', what: 'One tool call fills the live form', detail: '', state: 'todo' },
+    { id: 'handoff', title: 'Hand off', what: 'Stop; submitting is the person’s decision', detail: '', state: 'todo' },
+    { id: 'confirm', title: 'Confirm', what: 'Read the page’s own notification back', detail: '', state: 'todo' },
   ];
 }
 
@@ -81,17 +92,29 @@ const ready = ref(false);
 const running = ref(false);
 const host = ref<'native' | 'polyfill' | null>(null);
 const tools = ref<ToolInfo[]>([]);
-const steps = ref<Step[]>(freshSteps());
+const messages = ref<Message[]>([{ id: 0, role: 'assistant', kind: 'text', text: GREETING }]);
+const draft = ref('');
 const plan = ref<Reservation | null>(null);
 const result = ref<FormToolResult | null>(null);
-const question = ref<{ text: string; answers: { label: string; text: string }[] } | null>(null);
-const confirmed = ref<string | null>(null);
 const awaitingHuman = ref(false);
 const showRaw = ref(false);
 const booked = ref<string | null>(null);
 const toastRef = ref<(HTMLElement & { show: (o: Record<string, unknown>) => number; clear: () => void }) | null>(null);
 const formRef = ref<HTMLFormElement | null>(null);
 const dateRef = ref<WmcpDatePicker | null>(null);
+const threadRef = ref<HTMLElement | null>(null);
+const inputRef = ref<HTMLInputElement | null>(null);
+
+let nextId = 1;
+let agent: FakeAgent | undefined;
+let pending: Reservation = {}; // what the agent already knows from earlier turns
+let steps: Step[] = freshSteps(); // the activity card of the current turn
+
+const openQuestion = computed(() => {
+  const last = [...messages.value].reverse().find((m) => m.kind === 'question');
+  return last && last.kind === 'question' && !last.answered ? last : null;
+});
+const showSuggestions = computed(() => !running.value && !openQuestion.value && !awaitingHuman.value);
 
 /** The form tool's schema, summarized per field — read from the host, not hard-coded. */
 const published = computed(() => {
@@ -113,23 +136,37 @@ const published = computed(() => {
   });
 });
 
-let agent: FakeAgent | undefined;
-let pending: Reservation = {}; // what the agent already knows from earlier turns
-
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+type Draft<T> = T extends { id: number } ? Omit<T, 'id'> : never;
+function push(message: Draft<Message>): Message {
+  const m = { ...message, id: nextId++ } as Message;
+  messages.value.push(m);
+  void scrollThread();
+  return m;
+}
+async function scrollThread() {
+  await nextTick();
+  const el = threadRef.value;
+  if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+}
 function step(id: Phase): Step {
-  return steps.value.find((s) => s.id === id)!;
+  return steps.find((s) => s.id === id)!;
 }
 function activate(id: Phase, detail = '') {
   const s = step(id);
   s.state = 'active';
   if (detail) s.detail = detail;
+  void scrollThread();
 }
 function finish(id: Phase, detail: string, state: StepState = 'done') {
   const s = step(id);
   s.state = state;
   s.detail = detail;
+  void scrollThread();
+}
+function ask(text: string, answers: { label: string; text: string }[]) {
+  push({ role: 'assistant', kind: 'question', text, answers, answered: false });
 }
 
 // --- Language understanding: the one part that is a stand-in for a model. ---
@@ -206,24 +243,35 @@ function openDayAnswers(): { label: string; text: string }[] {
 }
 
 // --- The loop ----------------------------------------------------------------
+function send() {
+  const text = draft.value.trim();
+  if (!text) return;
+  draft.value = '';
+  void handle(text);
+}
+
+function answer(q: Extract<Message, { kind: 'question' }>, text: string) {
+  q.answered = true;
+  void handle(text);
+}
+
 async function handle(text: string) {
   if (!agent || running.value) return;
   running.value = true;
-  question.value = null;
-  confirmed.value = null;
   awaitingHuman.value = false;
-  if (!Object.keys(pending).length) {
-    steps.value = freshSteps();
+  push({ role: 'user', kind: 'text', text });
+  const continuing = Object.keys(pending).length > 0;
+  if (!continuing) {
     result.value = null;
     plan.value = null;
   }
+  steps = freshSteps();
+  push({ role: 'assistant', kind: 'activity', steps });
 
   try {
-    finish('request', `“${text}”`);
-
     // Discover — the real thing: getTools() on document.modelContext.
     activate('discover');
-    await pause(350);
+    await pause(400);
     const found = await agent.tools();
     tools.value = found.map((t) => ({
       name: t.name,
@@ -234,16 +282,14 @@ async function handle(text: string) {
     const formTool = tools.value.find((t) => t.name === FORM_TOOL);
     if (!formTool) {
       finish('discover', `No “${FORM_TOOL}” tool on this page.`, 'warn');
+      push({ role: 'assistant', kind: 'text', text: 'I can’t find a reservation tool on this page.' });
       return;
     }
-    finish(
-      'discover',
-      `${tools.value.length} tools: ${tools.value.map((t) => t.name).join(', ')}. Using “${FORM_TOOL}”: ${formTool.description}`,
-    );
+    finish('discover', `${tools.value.length} tools: ${tools.value.map((t) => t.name).join(', ')} → using ${FORM_TOOL}`);
 
     // Plan — map the sentence onto the schema the page published.
     activate('plan');
-    await pause(350);
+    await pause(400);
     const { dateNote, ...parsed } = parse(text);
     const merged: Reservation = { ...pending, ...parsed };
     plan.value = merged;
@@ -254,69 +300,70 @@ async function handle(text: string) {
       const allowed = enumOf(key);
       if (value && allowed && !allowed.includes(value)) {
         const nice = key === 'party' ? `${allowed[0]}–${allowed[allowed.length - 1]}` : allowed.join(', ');
-        finish('plan', `“${value.replace('?', '')}” isn’t an allowed ${key === 'party' ? 'party size' : key}. The schema says: ${nice}. Asking instead of guessing.`, 'warn');
+        finish('plan', `“${value.replace('?', '')}” isn’t in the schema for ${key} (${nice}) — asking instead of guessing`, 'warn');
         pending = { ...merged, [key]: undefined };
-        question.value = {
-          text:
-            key === 'party'
-              ? `The largest table seats ${allowed[allowed.length - 1]}. How many should I book for?`
-              : `The page doesn’t offer “${value.replace('?', '')}”. Which ${key} instead?`,
-          answers:
-            key === 'party'
-              ? [{ label: 'Make it 8', text: 'for 8' }, { label: 'Two is fine', text: 'for 2' }]
-              : allowed.slice(0, 3).map((a) => ({ label: a, text: `at ${a}` })),
-        };
+        ask(
+          key === 'party'
+            ? `The largest table seats ${allowed[allowed.length - 1]}. How many should I book for?`
+            : `They don’t offer ${value.replace('?', '')}. Which time instead?`,
+          key === 'party'
+            ? [{ label: 'Make it 8', text: 'for 8' }, { label: 'Two is fine', text: 'for 2' }]
+            : allowed.slice(0, 3).map((a) => ({ label: a, text: `at ${a}` })),
+        );
         return;
       }
     }
-    finish('plan', `${dateNote ? `${dateNote}. ` : ''}${FORM_TOOL}(${JSON.stringify(merged)})`);
+    finish('plan', `${dateNote ? `${dateNote} · ` : ''}${FORM_TOOL}(${JSON.stringify(merged)})`);
 
     // Act — one executeTool() call. The live form fills through its own
     // validation; the result says exactly what happened.
     activate('act');
-    await pause(300);
+    await pause(350);
     const res = await agent.call<FormToolResult>(FORM_TOOL, merged);
     result.value = res;
     if (!res.ok) {
       const first = res.invalid[0];
-      finish('act', `ok: false — ${res.message}`, 'warn');
+      finish('act', `ok: false — ${first ? `${first.name}: ${first.message}` : res.message}`, 'warn');
       if (first?.name === 'date' && merged.date) {
         // The page refused the date (closed that day, out of range). The
         // reason came back in the result, so the agent can ask precisely.
         pending = { ...merged, date: undefined };
         const closed = /is a (\w+); not available/.exec(first.message)?.[1];
-        question.value = {
-          text: `${closed ? `They’re closed on ${closed}s.` : first.message} Which day instead?`,
-          answers: openDayAnswers(),
-        };
+        ask(`${closed ? `Looks like they’re closed on ${closed}s.` : first.message} Which day works instead?`, openDayAnswers());
       } else {
         pending = merged;
         const need = first?.name;
-        question.value = {
-          text:
-            need === 'party'
-              ? 'I filled what I could. How many people?'
-              : need === 'date'
-                ? 'I filled what I could. Which day?'
-                : 'I filled what I could. What time?',
-          answers:
-            need === 'party'
-              ? [{ label: 'For 2', text: 'for 2' }, { label: 'For 4', text: 'for 4' }, { label: 'For 6', text: 'for 6' }]
-              : need === 'date'
-                ? openDayAnswers()
-                : [{ label: '6:30', text: 'at 6:30' }, { label: '7:00', text: 'at 7' }, { label: '8:00', text: 'at 8' }],
-        };
+        ask(
+          need === 'party'
+            ? 'I’ve filled in what I could. How many people?'
+            : need === 'date'
+              ? 'I’ve filled in what I could. Which day?'
+              : 'I’ve filled in what I could. What time?',
+          need === 'party'
+            ? [{ label: 'For 2', text: 'for 2' }, { label: 'For 4', text: 'for 4' }, { label: 'For 6', text: 'for 6' }]
+            : need === 'date'
+              ? openDayAnswers()
+              : [{ label: '6:30', text: 'at 6:30' }, { label: '7:00', text: 'at 7' }, { label: '8:00', text: 'at 8' }],
+        );
       }
       return;
     }
-    finish('act', `ok: true — ${Object.keys(res.filled).length} fields filled, nothing submitted.`);
+    finish('act', `ok: true — ${Object.keys(res.filled).length} fields filled, nothing submitted`);
     pending = {};
 
     // Hand off — this is the line the library draws by default.
-    activate('handoff', 'Form is filled and the Book button has focus. The agent stops here; you confirm.');
+    activate('handoff', 'The Book button has focus; waiting for you');
     awaitingHuman.value = true;
+    const when = merged.date ? dateRef.value?.displayValue || longDate(merged.date) : '';
+    push({
+      role: 'assistant',
+      kind: 'handoff',
+      text: `I’ve filled in a table for ${merged.party} on ${when} at ${merged.time}. Have a look at the form and press Book table when you’re happy — I won’t submit it for you.`,
+      done: false,
+    });
   } finally {
     running.value = false;
+    void scrollThread();
   }
 }
 
@@ -334,30 +381,36 @@ async function onSubmit() {
   });
   if (!agent || !awaitingHuman.value) return;
   awaitingHuman.value = false;
-  finish('handoff', 'You clicked Book. The page submitted the reservation.');
+  const handoff = [...messages.value].reverse().find((m) => m.kind === 'handoff');
+  if (handoff && handoff.kind === 'handoff') handoff.done = true;
+  finish('handoff', 'You pressed Book; the page submitted the reservation');
   activate('confirm');
-  await pause(400);
+  running.value = true;
+  await pause(450);
   try {
     const read = await agent.call<{ notifications: { variant: string; title?: string; message: string }[] }>(TOAST_TOOL);
     const note = read.notifications[0];
-    confirmed.value = note ? `${note.title ? `${note.title}: ` : ''}${note.message}` : 'No notification found.';
-    finish('confirm', `${TOAST_TOOL}() → “${confirmed.value}”`);
+    const text = note ? `${note.title ? `${note.title}: ` : ''}${note.message}` : 'No notification found.';
+    finish('confirm', `${TOAST_TOOL}() → “${text}”`);
+    push({ role: 'assistant', kind: 'confirm', text: note ? `All set — the page confirms: ${note.message}` : text });
   } catch (err) {
     finish('confirm', String(err), 'warn');
+  } finally {
+    running.value = false;
   }
 }
 
 function reset() {
   formRef.value?.reset();
   toastRef.value?.clear();
-  steps.value = freshSteps();
+  messages.value = [{ id: nextId++, role: 'assistant', kind: 'text', text: GREETING }];
+  steps = freshSteps();
   plan.value = null;
   result.value = null;
-  question.value = null;
-  confirmed.value = null;
   awaitingHuman.value = false;
   booked.value = null;
   pending = {};
+  draft.value = '';
 }
 
 onMounted(async () => {
@@ -376,7 +429,7 @@ onMounted(async () => {
 });
 
 const stepIcon = (s: Step) =>
-  s.state === 'done' ? 'lucide:check' : s.state === 'warn' ? 'lucide:message-circle-question' : s.state === 'active' ? 'lucide:loader-circle' : 'lucide:circle';
+  s.state === 'done' ? 'lucide:check' : s.state === 'warn' ? 'lucide:circle-alert' : s.state === 'active' ? 'lucide:loader-circle' : 'lucide:circle';
 </script>
 
 <template>
@@ -401,7 +454,7 @@ const stepIcon = (s: Step) =>
       </span>
     </div>
 
-    <div class="grid gap-px bg-border lg:grid-cols-[1fr_1.15fr]">
+    <div class="grid gap-px bg-border lg:grid-cols-[1fr_1.1fr]">
       <!-- ============ THE PAGE ============ -->
       <div class="min-w-0 bg-card p-6">
         <p class="mb-4 text-xs font-medium uppercase tracking-wide text-muted-foreground">The page</p>
@@ -475,111 +528,190 @@ const stepIcon = (s: Step) =>
         </p>
       </div>
 
-      <!-- ============ THE AGENT ============ -->
-      <div class="min-w-0 bg-card p-6">
-        <div class="mb-3 flex items-center justify-between">
-          <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">The agent</p>
+      <!-- ============ THE AGENT (chat) ============ -->
+      <div class="flex min-w-0 flex-col bg-card">
+        <!-- Chat header -->
+        <div class="flex items-center gap-3 border-b border-border px-5 py-3">
+          <span class="relative flex h-8 w-8 items-center justify-center rounded-full bg-brand-soft text-brand">
+            <Icon name="lucide:sparkles" class="h-4 w-4" />
+            <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-card bg-green-500" />
+          </span>
+          <div class="min-w-0 flex-1 leading-tight">
+            <p class="text-sm font-medium text-foreground">Booking agent</p>
+            <p class="truncate text-xs text-muted-foreground">
+              {{ running ? 'Working…' : awaitingHuman ? 'Waiting for you to press Book table' : 'Drives this page through WebMCP' }}
+            </p>
+          </div>
           <button
             type="button"
-            class="text-xs text-muted-foreground hover:text-foreground"
+            class="bouncy flex items-center gap-1 rounded-full px-2.5 py-1 text-xs text-muted-foreground hover:bg-surface-2 hover:text-foreground"
+            title="Start over"
             :disabled="running"
             @click="reset"
           >
-            Reset
+            <Icon name="lucide:rotate-ccw" class="h-3.5 w-3.5" />
+            New chat
           </button>
         </div>
 
-        <!-- Request chips, or the agent's follow-up question -->
-        <div v-if="question" class="mb-4 rounded-lg border border-brand/40 bg-brand-soft p-3">
-          <p class="text-sm text-foreground">
-            <Icon name="lucide:message-circle-question" class="mr-1 inline h-4 w-4 text-brand" />
-            {{ question.text }}
-          </p>
-          <div class="mt-2 flex flex-wrap gap-1.5">
+        <!-- Thread -->
+        <div ref="threadRef" class="flex max-h-[30rem] min-h-[22rem] flex-1 flex-col gap-3 overflow-y-auto px-5 py-4">
+          <template v-for="m in messages" :key="m.id">
+            <!-- user -->
+            <div v-if="m.role === 'user'" class="flex justify-end">
+              <div class="max-w-[85%] rounded-2xl rounded-br-md bg-brand px-3.5 py-2 text-sm text-brand-foreground">
+                {{ m.text }}
+              </div>
+            </div>
+
+            <!-- assistant: plain text -->
+            <div v-else-if="m.kind === 'text'" class="flex justify-start">
+              <div class="bubble max-w-[85%] rounded-2xl rounded-bl-md px-3.5 py-2 text-sm text-foreground">
+                {{ m.text }}
+              </div>
+            </div>
+
+            <!-- assistant: activity card (the loop, step by step) -->
+            <div v-else-if="m.kind === 'activity'" class="flex justify-start">
+              <div class="bubble w-full max-w-[95%] rounded-2xl rounded-bl-md px-3.5 py-3">
+                <ol class="space-y-2">
+                  <li v-for="s in m.steps" :key="s.id" class="flex gap-2.5" :class="s.state === 'todo' ? 'opacity-45' : ''">
+                    <span
+                      class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border"
+                      :class="{
+                        'border-border text-muted-foreground': s.state === 'todo',
+                        'border-brand text-brand': s.state === 'active',
+                        'border-green-500/60 bg-green-500/15 text-green-600 dark:text-green-400': s.state === 'done',
+                        'border-brand bg-brand-soft text-brand': s.state === 'warn',
+                      }"
+                    >
+                      <Icon :name="stepIcon(s)" class="h-2.5 w-2.5" :class="s.state === 'active' ? 'animate-spin' : ''" />
+                    </span>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-baseline gap-x-2 text-xs">
+                        <span class="font-medium text-foreground">{{ s.title }}</span>
+                        <span class="text-muted-foreground">{{ s.what }}</span>
+                      </div>
+                      <p
+                        v-if="s.detail"
+                        class="mt-0.5 break-words font-mono text-[0.68rem] leading-relaxed"
+                        :class="s.state === 'warn' ? 'text-brand' : 'text-muted-foreground'"
+                      >
+                        {{ s.detail }}
+                      </p>
+                    </div>
+                  </li>
+                </ol>
+              </div>
+            </div>
+
+            <!-- assistant: a question with quick replies -->
+            <div v-else-if="m.kind === 'question'" class="flex flex-col items-start gap-2">
+              <div class="bubble max-w-[85%] rounded-2xl rounded-bl-md px-3.5 py-2 text-sm text-foreground">
+                {{ m.text }}
+              </div>
+              <div v-if="!m.answered" class="flex flex-wrap gap-1.5 pl-1">
+                <button
+                  v-for="a in m.answers"
+                  :key="a.label"
+                  type="button"
+                  class="bouncy rounded-full border border-brand/50 bg-card px-3 py-1.5 text-xs font-medium text-brand hover:bg-brand-soft active:scale-[0.97] disabled:opacity-50"
+                  :disabled="running"
+                  @click="answer(m, a.text)"
+                >
+                  {{ a.label }}
+                </button>
+              </div>
+            </div>
+
+            <!-- assistant: hand-off -->
+            <div v-else-if="m.kind === 'handoff'" class="flex justify-start">
+              <div
+                class="max-w-[90%] rounded-2xl rounded-bl-md px-3.5 py-2.5 text-sm text-foreground"
+                :class="m.done ? 'bubble' : 'border border-dashed border-brand/60 bg-brand-soft/40'"
+              >
+                <div class="flex items-start gap-2">
+                  <Icon :name="m.done ? 'lucide:check' : 'lucide:hand'" class="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+                  <span>{{ m.text }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- assistant: confirmation -->
+            <div v-else-if="m.kind === 'confirm'" class="flex justify-start">
+              <div class="max-w-[85%] rounded-2xl rounded-bl-md border border-green-500/40 bg-green-500/10 px-3.5 py-2 text-sm text-foreground">
+                <div class="flex items-start gap-2">
+                  <Icon name="lucide:badge-check" class="mt-0.5 h-4 w-4 shrink-0 text-green-600 dark:text-green-400" />
+                  <span>{{ m.text }}</span>
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <!-- typing indicator -->
+          <div v-if="running" class="flex justify-start">
+            <div class="bubble flex items-center gap-1 rounded-2xl rounded-bl-md px-3.5 py-2.5">
+              <span class="typing-dot" />
+              <span class="typing-dot" style="animation-delay: 150ms" />
+              <span class="typing-dot" style="animation-delay: 300ms" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Suggestions + composer -->
+        <div class="border-t border-border px-5 pb-4 pt-3">
+          <div v-if="showSuggestions" class="mb-3 flex flex-wrap gap-1.5">
             <button
-              v-for="a in question.answers"
-              :key="a.label"
+              v-for="s in SUGGESTIONS"
+              :key="s"
               type="button"
-              class="bouncy rounded-full bg-card px-3 py-1 text-xs text-foreground hover:text-brand"
-              :disabled="running"
-              @click="handle(a.text)"
+              class="bouncy flex items-center gap-1.5 rounded-full border border-border bg-surface-2/60 px-3 py-1.5 text-xs text-foreground hover:border-brand/60 hover:bg-brand-soft hover:text-brand active:scale-[0.97]"
+              @click="handle(s)"
             >
-              {{ a.label }}
+              <Icon name="lucide:corner-down-right" class="h-3 w-3 text-muted-foreground" />
+              {{ s }}
             </button>
           </div>
-        </div>
-        <DemoPrompt
-          v-else
-          :samples="SAMPLES"
-          :running="running"
-          @send="handle"
-        />
-
-        <!-- The loop, step by step -->
-        <ol class="space-y-2.5">
-          <li
-            v-for="s in steps"
-            :key="s.id"
-            class="flex gap-3 rounded-lg px-2 py-1.5 transition-colors"
-            :class="s.state === 'active' ? 'bg-surface-2/60' : ''"
-          >
-            <span
-              class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[0.6rem]"
-              :class="{
-                'border-border text-muted-foreground/60': s.state === 'todo',
-                'border-brand text-brand': s.state === 'active',
-                'border-green-500/60 bg-green-500/10 text-green-600 dark:text-green-400': s.state === 'done',
-                'border-brand bg-brand-soft text-brand': s.state === 'warn',
-              }"
+          <form class="flex items-center gap-2 rounded-full border border-border bg-surface-2/60 py-1 pl-4 pr-1 focus-within:border-brand/60" @submit.prevent="send">
+            <input
+              ref="inputRef"
+              v-model="draft"
+              type="text"
+              class="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+              placeholder="Message the agent…"
+              :disabled="running"
+              aria-label="Message the agent"
+              autocomplete="off"
+            />
+            <button
+              type="submit"
+              class="bouncy flex h-8 w-8 items-center justify-center rounded-full bg-brand text-brand-foreground hover:brightness-105 active:scale-95 disabled:opacity-40"
+              :disabled="running || !draft.trim()"
+              aria-label="Send"
             >
-              <Icon :name="stepIcon(s)" class="h-3 w-3" :class="s.state === 'active' ? 'animate-spin' : ''" />
-            </span>
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-baseline gap-x-2">
-                <span class="text-sm font-medium" :class="s.state === 'todo' ? 'text-muted-foreground/70' : 'text-foreground'">{{ s.title }}</span>
-                <span class="text-xs text-muted-foreground">{{ s.what }}</span>
+              <Icon name="lucide:arrow-up" class="h-4 w-4" />
+            </button>
+          </form>
+          <button
+            type="button"
+            class="mt-2 flex items-center gap-1 text-[0.7rem] text-muted-foreground hover:text-foreground"
+            @click="showRaw = !showRaw"
+          >
+            <Icon :name="showRaw ? 'lucide:chevron-down' : 'lucide:chevron-right'" class="h-3 w-3" />
+            {{ showRaw ? 'Hide' : 'Show' }} what the agent saw
+          </button>
+          <div v-if="showRaw" class="mt-2 max-h-72 space-y-2 overflow-y-auto font-mono text-[0.68rem] leading-relaxed">
+            <div v-for="t in tools" :key="t.name" class="rounded-lg bg-surface-2 p-3">
+              <div class="mb-1 flex flex-wrap items-center gap-2">
+                <span class="rounded-md bg-brand-soft px-1.5 py-0.5 font-semibold text-brand">{{ t.name }}</span>
+                <span class="text-muted-foreground">{{ t.description }}</span>
               </div>
-              <p
-                v-if="s.detail"
-                class="mt-0.5 break-words font-mono text-[0.7rem] leading-relaxed"
-                :class="s.state === 'warn' ? 'text-brand' : 'text-muted-foreground'"
-              >
-                {{ s.detail }}
-              </p>
+              <pre class="overflow-x-auto text-foreground/80">{{ JSON.stringify(t.schema, null, 2) }}</pre>
             </div>
-          </li>
-        </ol>
-
-        <!-- Hand-off call-out -->
-        <div v-if="awaitingHuman" class="mt-4 flex items-center gap-2 rounded-lg border border-dashed border-brand/60 px-3 py-2 text-sm text-foreground">
-          <Icon name="lucide:hand" class="h-4 w-4 text-brand" />
-          <span>Your turn: review the form, then press <span class="font-medium">Book table</span></span>
-        </div>
-        <div v-else-if="confirmed" class="mt-4 flex items-center gap-2 rounded-lg border border-green-500/50 bg-green-500/10 px-3 py-2 text-sm text-foreground">
-          <Icon name="lucide:badge-check" class="h-4 w-4 text-green-600 dark:text-green-400" />
-          {{ confirmed }}
-        </div>
-
-        <!-- Raw wire: what the agent actually saw -->
-        <button
-          type="button"
-          class="mt-4 flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-          @click="showRaw = !showRaw"
-        >
-          <Icon :name="showRaw ? 'lucide:chevron-down' : 'lucide:chevron-right'" class="h-3.5 w-3.5" />
-          {{ showRaw ? 'Hide' : 'Show' }} what the agent saw
-        </button>
-        <div v-if="showRaw" class="mt-2 space-y-2 font-mono text-[0.68rem] leading-relaxed">
-          <div v-for="t in tools" :key="t.name" class="rounded-lg bg-surface-2 p-3">
-            <div class="mb-1 flex flex-wrap items-center gap-2">
-              <span class="rounded-md bg-brand-soft px-1.5 py-0.5 font-semibold text-brand">{{ t.name }}</span>
-              <span class="text-muted-foreground">{{ t.description }}</span>
+            <div v-if="result" class="rounded-lg bg-surface-2 p-3">
+              <p class="mb-1 text-muted-foreground">← result of {{ FORM_TOOL }}</p>
+              <pre class="overflow-x-auto text-foreground/80">{{ JSON.stringify(result, null, 2) }}</pre>
             </div>
-            <pre class="overflow-x-auto text-foreground/80">{{ JSON.stringify(t.schema, null, 2) }}</pre>
-          </div>
-          <div v-if="result" class="rounded-lg bg-surface-2 p-3">
-            <p class="mb-1 text-muted-foreground">← result of {{ FORM_TOOL }}</p>
-            <pre class="overflow-x-auto text-foreground/80">{{ JSON.stringify(result, null, 2) }}</pre>
           </div>
         </div>
       </div>
@@ -592,3 +724,30 @@ const stepIcon = (s: Step) =>
     </p>
   </div>
 </template>
+
+<style scoped>
+.bubble {
+  background: color-mix(in oklch, var(--foreground) 5%, var(--card));
+  border: 1px solid var(--border);
+}
+.typing-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 9999px;
+  background: var(--muted-foreground);
+  opacity: 0.5;
+  animation: typing 900ms ease-in-out infinite;
+}
+@keyframes typing {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+</style>
