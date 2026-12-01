@@ -8,8 +8,11 @@ imperative [WebMCP](https://webmcpui.com/docs/webmcp) tool an agent can call.
 
 - **Form controls** expose a _value_ an agent can set — `<wmcp-input>`,
   `<wmcp-textarea>`, `<wmcp-select>`, `<wmcp-checkbox>`, `<wmcp-radio>` /
-  `<wmcp-radio-group>`. Shared behavior (form association via `ElementInternals`,
-  Standard Schema validation, a11y, theming) lives in a `WmcpFormControl` base.
+  `<wmcp-radio-group>`, `<wmcp-date-picker>`. Shared behavior (form association
+  via `ElementInternals`, Standard Schema validation, a11y, theming) lives in a
+  `WmcpFormControl` base.
+- **`<wmcp-form>`** exposes a whole form as _one_ tool — the agent fills every
+  field in a single call, the person reviews and submits.
 - **Interaction primitives** expose an _action_ an agent can trigger —
   `<wmcp-button>`, `<wmcp-dialog>`, `<wmcp-menu>`, `<wmcp-tabs>`,
   `<wmcp-popover>`, `<wmcp-switch>`, `<wmcp-tooltip>` — or, for `<wmcp-toast>`, a
