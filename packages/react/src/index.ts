@@ -12,6 +12,7 @@
 
 export { Button } from './button.js';
 export { Input } from './input.js';
+export { DatePicker } from './date-picker.js';
 export { Form } from './form.js';
 export { Dialog } from './dialog.js';
 export { Tabs } from './tabs.js';

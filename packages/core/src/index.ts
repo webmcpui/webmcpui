@@ -60,6 +60,7 @@ export {
 } from './elements/toast.js';
 export { WmcpSwitch } from './elements/switch.js';
 export { WmcpForm } from './elements/form.js';
+export { WmcpDatePicker } from './elements/date-picker.js';
 export { WmcpBadge, type WmcpBadgeVariant } from './elements/badge.js';
 export { WmcpSeparator } from './elements/separator.js';
 export { WmcpTooltip } from './elements/tooltip.js';

@@ -4,7 +4,7 @@ navTitle: Form
 description: Expose a whole form as one WebMCP tool — the agent fills every field in a single call, the person reviews and submits.
 group: Elements
 groupOrder: 2
-order: 6
+order: 7
 ---
 
 # `<wmcp-form>`

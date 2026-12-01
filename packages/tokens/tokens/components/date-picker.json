@@ -1,0 +1,26 @@
+{
+  "components": {
+    "date-picker": {
+      "bg": { "$type": "color", "$value": "{base.popover}" },
+      "text": { "$type": "color", "$value": "{base.popover-foreground}" },
+      "border": { "$type": "color", "$value": "{base.border}" },
+      "hover-bg": { "$type": "color", "$value": "{base.accent}" },
+      "selected-bg": { "$type": "color", "$value": "{base.primary}" },
+      "selected-text": { "$type": "color", "$value": "{base.primary-foreground}" },
+      "today-ring": { "$type": "color", "$value": "{base.primary}" },
+      "outside-text": { "$type": "color", "$value": "{base.muted-foreground}" },
+      "disabled-text": { "$type": "color", "$value": "{base.muted-foreground}" },
+      "weekday-text": { "$type": "color", "$value": "{base.muted-foreground}" },
+      "link-text": { "$type": "color", "$value": "{base.primary}" },
+
+      "radius": { "$type": "dimension", "$value": "{base.radius}" },
+      "cell-radius": { "$type": "dimension", "$value": "0.5rem" },
+      "cell-size": { "$type": "dimension", "$value": "2.25rem" },
+      "padding": { "$type": "dimension", "$value": "0.75rem" },
+      "offset": { "$type": "dimension", "$value": "0.4rem" },
+      "font-size": { "$type": "dimension", "$value": "0.875rem" },
+      "heading-size": { "$type": "dimension", "$value": "0.875rem" },
+      "weekday-size": { "$type": "dimension", "$value": "0.75rem" }
+    }
+  }
+}

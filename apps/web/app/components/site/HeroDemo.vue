@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { installFakeAgent, type FakeAgent } from '@webmcpui/core/testing';
-import type { FormToolResult } from '@webmcpui/core';
+import type { FormToolResult, WmcpDatePicker } from '@webmcpui/core';
 
 // The hero demo is a complete agent loop against a real page, on the real
 // WebMCP API (`document.modelContext`): discover the page's tools, plan a call
@@ -29,22 +29,42 @@ interface ToolInfo {
 
 interface Reservation {
   party?: string;
-  day?: string;
+  date?: string; // ISO
   time?: string;
 }
 
 const PARTY = ['1', '2', '3', '4', '5', '6', '7', '8'];
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const TIMES = ['5:00 PM', '5:30 PM', '6:00 PM', '6:30 PM', '7:00 PM', '7:30 PM', '8:00 PM', '8:30 PM'];
+const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 const FORM_TOOL = 'fill-reservation';
 const TOAST_TOOL = 'read-notifications';
+const CLOSED_DAY = 'mon';
 
 const SAMPLES = [
   { label: '“Book a table for 4 on Friday at 7”', text: 'Book a table for 4 on Friday at 7' },
-  { label: '“Table for 2, Saturday, 6:30”', text: 'Table for 2, Saturday, 6:30' },
+  { label: '“Table for 2 tomorrow at 6:30”', text: 'Table for 2 tomorrow at 6:30' },
   { label: '“Friday at 7 please”', text: 'Friday at 7 please' },
-  { label: '“Dinner for 12 on Monday at 8”', text: 'Dinner for 12 on Monday at 8' },
+  { label: '“Dinner for 4 on Monday at 8”', text: 'Dinner for 4 on Monday at 8' },
 ];
+
+const iso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const addDays = (d: Date, n: number) => {
+  const x = new Date(d);
+  x.setDate(x.getDate() + n);
+  return x;
+};
+const todayIso = iso(new Date());
+const maxIso = iso(addDays(new Date(), 60));
+const capitalize = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
+const longDate = (s: string) => {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y!, m! - 1, d!).toLocaleDateString(undefined, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  });
+};
 
 function freshSteps(): Step[] {
   return [
@@ -68,24 +88,27 @@ const question = ref<{ text: string; answers: { label: string; text: string }[] 
 const confirmed = ref<string | null>(null);
 const awaitingHuman = ref(false);
 const showRaw = ref(false);
+const booked = ref<string | null>(null);
 const toastRef = ref<(HTMLElement & { show: (o: Record<string, unknown>) => number; clear: () => void }) | null>(null);
 const formRef = ref<HTMLFormElement | null>(null);
-const booked = ref<string | null>(null);
+const dateRef = ref<WmcpDatePicker | null>(null);
 
 /** The form tool's schema, summarized per field — read from the host, not hard-coded. */
 const published = computed(() => {
   const tool = tools.value.find((t) => t.name === FORM_TOOL);
   const schema = tool?.schema as
-    | { properties?: Record<string, { type?: string; enum?: string[] }>; required?: string[] }
+    | {
+        properties?: Record<string, { type?: string; format?: string; enum?: string[]; description?: string }>;
+        required?: string[];
+      }
     | undefined;
   if (!schema?.properties) return [];
   return Object.entries(schema.properties).map(([name, p]) => {
     const e = p.enum?.filter(Boolean);
-    const summary = e?.length
-      ? e.length > 4
-        ? `${e[0]} … ${e[e.length - 1]} (${e.length} options)`
-        : e.join(' | ')
-      : p.type ?? 'string';
+    let summary: string;
+    if (e?.length) summary = e.length > 4 ? `${e[0]} … ${e[e.length - 1]} (${e.length} options)` : e.join(' | ');
+    else if (p.format === 'date') summary = p.description?.replace(/^.*?YYYY-MM-DD\.\s*/, 'YYYY-MM-DD · ') ?? 'date';
+    else summary = p.type ?? 'string';
     return { name, summary, required: schema.required?.includes(name) ?? false };
   });
 });
@@ -110,14 +133,45 @@ function finish(id: Phase, detail: string, state: StepState = 'done') {
 }
 
 // --- Language understanding: the one part that is a stand-in for a model. ---
-function parse(text: string): Reservation {
-  const out: Reservation = {};
+interface Parsed extends Reservation {
+  dateNote?: string; // how a relative day became a date, for the plan step
+}
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MONTH_DAY = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\b/i;
+
+function parse(text: string): Parsed {
+  const out: Parsed = {};
+  const lower = text.toLowerCase();
+
   const party = /(?:for|of|table for|party of)\s+(\d{1,2})\b|\b(\d{1,2})\s+(?:people|guests|of us)\b/i.exec(text);
   const n = party?.[1] ?? party?.[2];
   if (n) out.party = String(Number(n));
-  const day = DAYS.find((d) => new RegExp(`\\b${d.slice(0, 3)}`, 'i').test(text));
-  if (day) out.day = day;
-  const stripped = text.replace(/(?:for|of)\s+\d{1,2}\b/i, '');
+
+  // Dates: today / tomorrow / a weekday (its next occurrence) / "Dec 12".
+  const today = new Date();
+  const dow = DAYS.findIndex((d) => new RegExp(`\\b${d.slice(0, 3)}`, 'i').test(lower));
+  const md = MONTH_DAY.exec(text);
+  if (/\btoday\b/.test(lower)) {
+    out.date = iso(today);
+    out.dateNote = `“today” → ${out.date}`;
+  } else if (/\btomorrow\b/.test(lower)) {
+    out.date = iso(addDays(today, 1));
+    out.dateNote = `“tomorrow” → ${out.date}`;
+  } else if (dow >= 0) {
+    let d = addDays(today, 1);
+    while (d.getDay() !== dow) d = addDays(d, 1);
+    out.date = iso(d);
+    out.dateNote = `“${capitalize(DAYS[dow]!)}” → next one is ${out.date}`;
+  } else if (md) {
+    const month = MONTHS.indexOf(md[1]!.toLowerCase());
+    let d = new Date(today.getFullYear(), month, Number(md[2]));
+    if (d < today) d = new Date(today.getFullYear() + 1, month, Number(md[2]));
+    out.date = iso(d);
+    out.dateNote = `“${md[0]}” → ${out.date}`;
+  }
+
+  const stripped = text.replace(/(?:for|of)\s+\d{1,2}\b/i, '').replace(MONTH_DAY, '');
   const t = /\b(\d{1,2})(?::(\d{2}))?\s*(pm|am)?\b/i.exec(stripped);
   if (t) {
     let hour = Number(t[1]);
@@ -136,8 +190,20 @@ function enumOf(prop: string): string[] | undefined {
   return props?.[prop]?.enum;
 }
 
-const describe = (r: Reservation) =>
-  [r.party && `table for ${r.party}`, r.day, r.time && `at ${r.time}`].filter(Boolean).join(', ');
+/** Answer chips for a date the page refused: the next three open days. */
+function openDayAnswers(): { label: string; text: string }[] {
+  const out: { label: string; text: string }[] = [];
+  let d = addDays(new Date(), 1);
+  while (out.length < 3) {
+    const s = iso(d);
+    if (dateRef.value ? dateRef.value.isAvailable(s) : d.getDay() !== 1) {
+      const name = capitalize(DAYS[d.getDay()]!);
+      out.push({ label: `${name} ${d.getDate()}`, text: name });
+    }
+    d = addDays(d, 1);
+  }
+  return out;
+}
 
 // --- The loop ----------------------------------------------------------------
 async function handle(text: string) {
@@ -178,12 +244,12 @@ async function handle(text: string) {
     // Plan — map the sentence onto the schema the page published.
     activate('plan');
     await pause(350);
-    const parsed = parse(text);
+    const { dateNote, ...parsed } = parse(text);
     const merged: Reservation = { ...pending, ...parsed };
     plan.value = merged;
 
-    // Judgment: check what we have against the enum before calling.
-    for (const key of ['party', 'day', 'time'] as const) {
+    // Judgment: check enum-typed fields against the schema before calling.
+    for (const key of ['party', 'time'] as const) {
       const value = merged[key];
       const allowed = enumOf(key);
       if (value && allowed && !allowed.includes(value)) {
@@ -203,7 +269,7 @@ async function handle(text: string) {
         return;
       }
     }
-    finish('plan', `${FORM_TOOL}(${JSON.stringify(merged)})`);
+    finish('plan', `${dateNote ? `${dateNote}. ` : ''}${FORM_TOOL}(${JSON.stringify(merged)})`);
 
     // Act — one executeTool() call. The live form fills through its own
     // validation; the result says exactly what happened.
@@ -212,24 +278,35 @@ async function handle(text: string) {
     const res = await agent.call<FormToolResult>(FORM_TOOL, merged);
     result.value = res;
     if (!res.ok) {
-      const missing = res.invalid.map((i) => i.name);
+      const first = res.invalid[0];
       finish('act', `ok: false — ${res.message}`, 'warn');
-      pending = merged;
-      const need = missing[0];
-      question.value = {
-        text:
-          need === 'party'
-            ? 'I filled what I could. How many people?'
-            : need === 'day'
-              ? 'I filled what I could. Which day?'
-              : 'I filled what I could. What time?',
-        answers:
-          need === 'party'
-            ? [{ label: 'For 2', text: 'for 2' }, { label: 'For 4', text: 'for 4' }, { label: 'For 6', text: 'for 6' }]
-            : need === 'day'
-              ? [{ label: 'Friday', text: 'Friday' }, { label: 'Saturday', text: 'Saturday' }]
-              : [{ label: '6:30', text: 'at 6:30' }, { label: '7:00', text: 'at 7' }, { label: '8:00', text: 'at 8' }],
-      };
+      if (first?.name === 'date' && merged.date) {
+        // The page refused the date (closed that day, out of range). The
+        // reason came back in the result, so the agent can ask precisely.
+        pending = { ...merged, date: undefined };
+        const closed = /is a (\w+); not available/.exec(first.message)?.[1];
+        question.value = {
+          text: `${closed ? `They’re closed on ${closed}s.` : first.message} Which day instead?`,
+          answers: openDayAnswers(),
+        };
+      } else {
+        pending = merged;
+        const need = first?.name;
+        question.value = {
+          text:
+            need === 'party'
+              ? 'I filled what I could. How many people?'
+              : need === 'date'
+                ? 'I filled what I could. Which day?'
+                : 'I filled what I could. What time?',
+          answers:
+            need === 'party'
+              ? [{ label: 'For 2', text: 'for 2' }, { label: 'For 4', text: 'for 4' }, { label: 'For 6', text: 'for 6' }]
+              : need === 'date'
+                ? openDayAnswers()
+                : [{ label: '6:30', text: 'at 6:30' }, { label: '7:00', text: 'at 7' }, { label: '8:00', text: 'at 8' }],
+        };
+      }
       return;
     }
     finish('act', `ok: true — ${Object.keys(res.filled).length} fields filled, nothing submitted.`);
@@ -247,10 +324,11 @@ async function handle(text: string) {
 // verifies the outcome the only honest way — by reading it back.
 async function onSubmit() {
   const r = plan.value ?? {};
-  booked.value = `Table for ${r.party}, ${r.day} at ${r.time}.`;
+  const when = r.date ? dateRef.value?.displayValue || longDate(r.date) : '';
+  booked.value = `Table for ${r.party}, ${when} at ${r.time}.`;
   toastRef.value?.show({
     title: 'Reserved',
-    message: `Table for ${r.party}, ${r.day} at ${r.time}.`,
+    message: booked.value,
     variant: 'success',
     duration: 6000,
   });
@@ -330,15 +408,22 @@ const stepIcon = (s: Step) =>
         <div class="min-h-[17rem]">
           <wmcp-form v-if="ready" name="reservation" label="Reserve a table" expose>
             <form ref="formRef" class="space-y-4" @submit.prevent="onSubmit">
-              <div class="grid gap-4 sm:grid-cols-3">
+              <div class="grid gap-4 sm:grid-cols-[auto_1fr_auto]">
                 <wmcp-select name="party" label="Party size" required>
                   <option value="" disabled selected>Choose…</option>
                   <option v-for="p in PARTY" :key="p" :value="p">{{ p }} {{ p === '1' ? 'guest' : 'guests' }}</option>
                 </wmcp-select>
-                <wmcp-select name="day" label="Day" required>
-                  <option value="" disabled selected>Choose…</option>
-                  <option v-for="d in DAYS" :key="d" :value="d">{{ d }}</option>
-                </wmcp-select>
+                <wmcp-date-picker
+                  ref="dateRef"
+                  name="date"
+                  label="Date"
+                  placeholder="Pick a date"
+                  :min="todayIso"
+                  :max="maxIso"
+                  :disabled-days="CLOSED_DAY"
+                  required
+                  style="--date-picker-selected-bg: var(--brand); --date-picker-selected-text: var(--brand-foreground); --date-picker-today-ring: var(--brand)"
+                />
                 <wmcp-select name="time" label="Time" required>
                   <option value="" disabled selected>Choose…</option>
                   <option v-for="t in TIMES" :key="t" :value="t">{{ t }}</option>
@@ -376,13 +461,14 @@ const stepIcon = (s: Step) =>
             <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono text-[0.7rem]">
               <template v-for="f in published" :key="f.name">
                 <dt class="text-brand">{{ f.name }}<span v-if="f.required" class="text-muted-foreground">*</span></dt>
-                <dd class="min-w-0 truncate text-muted-foreground">{{ f.summary }}</dd>
+                <dd class="min-w-0 break-words text-muted-foreground">{{ f.summary }}</dd>
               </template>
             </dl>
           </div>
         </div>
         <p class="mt-4 font-mono text-[0.7rem] leading-relaxed text-muted-foreground">
-          Three <span class="text-foreground">&lt;wmcp-select&gt;</span>s and a submit button inside
+          A <span class="text-foreground">&lt;wmcp-date-picker&gt;</span> (closed Mondays, next 60 days), two
+          <span class="text-foreground">&lt;wmcp-select&gt;</span>s and a submit button inside
           <span class="text-foreground">&lt;wmcp-form expose&gt;</span>. That makes one tool,
           <span class="text-brand">{{ FORM_TOOL }}</span>, with the fields as its schema — plus
           <span class="text-brand">{{ TOAST_TOOL }}</span> from the toast region.
