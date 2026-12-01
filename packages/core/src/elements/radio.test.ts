@@ -210,12 +210,29 @@ describe('wmcp-radio-group', () => {
         const valueSchema = (tool!.inputSchema as any).properties.value;
         expect(valueSchema.enum).to.deep.equal(['s', 'm']);
 
+
         const result = await agent.call('fill-size', { value: 'm' });
         await el.updateComplete;
         expect(el.value).to.equal('m');
         expect(result.message).to.contain('m');
       } finally {
       }
+    });
+
+    it('leaves disabled options out of the enum', async () => {
+      const agent = installFakeAgent();
+      const el = await fixture<WmcpRadioGroup>(
+        html`<wmcp-radio-group name="tier" expose></wmcp-radio-group>`,
+      );
+      el.options = [
+        { value: 'free', label: 'Free' },
+        { value: 'pro', label: 'Pro', disabled: true },
+        { value: 'team', label: 'Team' },
+      ];
+      await el.updateComplete;
+      await new Promise((r) => setTimeout(r, 0));
+      const tool = await agent.get('fill-tier');
+      expect((tool!.inputSchema as any).properties.value.enum).to.deep.equal(['free', 'team']);
     });
   });
 });

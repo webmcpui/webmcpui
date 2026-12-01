@@ -160,5 +160,19 @@ describe('wmcp-select', () => {
       } finally {
       }
     });
+
+    it('leaves disabled options (placeholders) out of the enum', async () => {
+      const agent = installFakeAgent();
+      await fixture<WmcpSelect>(html`
+        <wmcp-select name="size" expose>
+          <option value="" disabled selected>Choose…</option>
+          <option value="s">Small</option>
+          <option value="l" disabled>Large (sold out)</option>
+          <option value="m">Medium</option>
+        </wmcp-select>
+      `);
+      const tool = await agent.get('fill-size');
+      expect((tool!.inputSchema as any).properties.value.enum).to.deep.equal(['s', 'm']);
+    });
   });
 });

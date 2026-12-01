@@ -142,7 +142,11 @@ export class WmcpSelect extends WmcpFormControl {
       properties: {
         value: {
           type: 'string',
-          enum: this.flatOptions().map((o) => o.value),
+          // Disabled options (a "Choose…" placeholder, say) are not values an
+          // agent may pick, so they stay out of the published schema.
+          enum: this.flatOptions()
+            .filter((o) => !o.disabled)
+            .map((o) => o.value),
           description: this.label || this.name || 'The option value to select.',
         },
       },

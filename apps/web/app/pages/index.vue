@@ -218,7 +218,7 @@ const examples = [
           <template #fallback>
             <div
               class="rounded-card border border-border bg-card shadow-soft"
-              style="height: 19rem"
+              style="height: 34rem"
             />
           </template>
         </ClientOnly>

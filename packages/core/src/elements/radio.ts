@@ -165,7 +165,7 @@ export class WmcpRadioGroup extends WmcpFormControl {
       properties: {
         value: {
           type: 'string',
-          enum: this.resolvedOptions.map((o) => o.value),
+          enum: this.resolvedOptions.filter((o) => !o.disabled).map((o) => o.value),
           description: this.label || this.name || 'The option value to select.',
         },
       },
