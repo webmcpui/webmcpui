@@ -47,7 +47,7 @@ WebMCP has no result envelope of its own: `execute` returns any JSON-serializabl
 { "ok": false, "message": "Set \"Email\" but validation failed: Enter a valid email", "error": "Enter a valid email", "field": "Email", "value": "nope", "valid": false }
 ```
 
-Anything the agent should reason about — a validation failure, a disabled control, a form that did not submit — comes back as a value with `ok: false`, never as a thrown error. That is deliberate: a rejected `execute` reaches the agent only as a bare `OperationError` with the message dropped, so refusing *in the result* is the only way to tell it why. The same helpers are exported for your own tools: `toolOk(message, detail)`, `toolFailed(message, detail)`, and `toolResultSchema(detail)`.
+Anything the agent should reason about — a validation failure, a disabled control, a form that did not submit — comes back as a value with `ok: false`, never as a thrown error. That is deliberate: a rejected `execute` reaches the agent only as a bare `OperationError` with the message replaced by `Tool execution failed.`, so refusing *in the result* is the only way to tell it why. This is verified on Chrome's own host, not just the spec text; see the [inspector](/docs/inspector). The same helpers are exported for your own tools: `toolOk(message, detail)`, `toolFailed(message, detail)`, and `toolResultSchema(detail)`.
 
 ## Customizing the tool
 

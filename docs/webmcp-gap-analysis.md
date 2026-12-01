@@ -87,6 +87,18 @@ Unverified: shadow-DOM behaviour is not mentioned anywhere in the spec or
 explainers. Our elements register from inside custom elements today and that
 works on Chrome, but there is no normative text to lean on.
 
+Observed on Chrome 158 (1 Dec 2026, origin trial, webmcpui.com/inspector),
+beyond the rejection behaviour recorded under decision 1 in §4:
+
+- `toolchange` fires once per `registerTool()` call, not coalesced (five
+  registrations in one task produced five events). Same as the polyfill;
+  this is the open coalescing question, issue #374.
+- `Tool.source` is `null` for tools registered by the same document, where
+  the spec says the registering window and the polyfill returns `window`.
+  Either not yet implemented in 158 or withheld from page scripts.
+- `getTools()`, `executeTool()`, `inputSchema`, `annotations` and the
+  JSON-string result all behave as the spec and the polyfill describe.
+
 ---
 
 ## 2. Gap analysis
@@ -387,8 +399,14 @@ Applied to the five open decisions, three recommendations hold and two change.
    *rejecting*, which surfaces to the caller as `OperationError`. Validation
    outcomes stay as `{ ok: false, error }` results, because the agent needs the
    message; hard refusals (a disabled button, an unknown menu item) reject.
-   **To verify on a real host:** whether Chrome forwards the rejection message
-   to the agent. Decision 5 is what lets us test it.
+   **Verified on a real host (1 Dec 2026, Chrome 158 with the origin trial,
+   via webmcpui.com/inspector):** Chrome does *not* forward the message. A
+   tool that throws an `Error` and one that throws a `DOMException` named
+   `NotSupportedError` both reach the caller as a `DOMException` named
+   `OperationError`, `code 0`, message `Tool execution failed.` — the thrown
+   name and text are discarded. A result of `{ ok: false, message }` arrives
+   with every word intact. Same behaviour as the W3C polyfill. The decision
+   holds: refuse in the result, never by throwing.
 
 2. **Fake host: wrap `@w3c/webmcp-polyfill`. Changes from "spike it" to "do it".**
    It is a W3C Open Source Program pilot, never overrides a native host, and

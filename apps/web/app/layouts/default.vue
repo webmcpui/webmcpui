@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const nav = [
   { label: 'Docs', to: '/docs' },
+  { label: 'Inspector', to: '/inspector' },
   { label: 'How it works', to: '/#how' },
   { label: 'Components', to: '/#components' },
   { label: 'Features', to: '/#features' },

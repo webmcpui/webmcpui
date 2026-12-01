@@ -112,7 +112,11 @@ export default defineNuxtConfig({
         // Tokens are public by design (they bind a feature to an origin and an
         // expiry, nothing secret). Renew at developer.chrome.com/origintrials
         // and developer.microsoft.com/microsoft-edge/origin-trials.
-        ...ORIGIN_TRIAL_TOKENS.map((content) => ({
+        // One <meta http-equiv="origin-trial"> per token. The head manager
+        // dedupes meta tags by their http-equiv value, which silently kept
+        // only the last token; a unique key per entry keeps all of them.
+        ...ORIGIN_TRIAL_TOKENS.map((content, i) => ({
+          key: `origin-trial-${i}`,
           'http-equiv': 'origin-trial',
           content,
         })),
