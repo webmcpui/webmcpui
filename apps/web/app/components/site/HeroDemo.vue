@@ -459,39 +459,46 @@ const stepIcon = (s: Step) =>
       <div class="min-w-0 bg-card p-6">
         <p class="mb-4 text-xs font-medium uppercase tracking-wide text-muted-foreground">The page</p>
         <div class="min-h-[17rem]">
-          <wmcp-form v-if="ready" name="reservation" label="Reserve a table" expose>
-            <form ref="formRef" class="space-y-4" @submit.prevent="onSubmit">
-              <div class="grid gap-4 sm:grid-cols-[auto_1fr_auto]">
-                <wmcp-select name="party" label="Party size" required>
-                  <option value="" disabled selected>Choose…</option>
-                  <option v-for="p in PARTY" :key="p" :value="p">{{ p }} {{ p === '1' ? 'guest' : 'guests' }}</option>
-                </wmcp-select>
-                <wmcp-date-picker
-                  ref="dateRef"
-                  name="date"
-                  label="Date"
-                  placeholder="Pick a date"
-                  :min="todayIso"
-                  :max="maxIso"
-                  :disabled-days="CLOSED_DAY"
-                  required
-                  style="--date-picker-selected-bg: var(--brand); --date-picker-selected-text: var(--brand-foreground); --date-picker-today-ring: var(--brand)"
-                />
-                <wmcp-select name="time" label="Time" required>
-                  <option value="" disabled selected>Choose…</option>
-                  <option v-for="t in TIMES" :key="t" :value="t">{{ t }}</option>
-                </wmcp-select>
-              </div>
-              <wmcp-button
-                type="submit"
-                name="book"
-                variant="primary"
-                style="--button-primary-bg: var(--brand); --button-primary-bg-hover: var(--brand); --button-primary-text: var(--brand-foreground)"
-              >
-                Book table
-              </wmcp-button>
-            </form>
-          </wmcp-form>
+          <div class="rounded-xl border border-border bg-surface p-5">
+            <div class="mb-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <h3 class="text-base font-semibold text-foreground">Reserve a table</h3>
+              <p class="text-xs text-muted-foreground">Tue–Sun · 5:00–8:30 PM · parties up to 8</p>
+            </div>
+            <wmcp-form v-if="ready" name="reservation" label="Reserve a table" expose>
+              <form ref="formRef" class="space-y-4" @submit.prevent="onSubmit">
+                <div class="grid grid-cols-2 gap-3">
+                  <wmcp-date-picker
+                    ref="dateRef"
+                    class="col-span-2"
+                    name="date"
+                    label="Date"
+                    placeholder="Pick a day"
+                    :min="todayIso"
+                    :max="maxIso"
+                    :disabled-days="CLOSED_DAY"
+                    required
+                    style="--date-picker-selected-bg: var(--brand); --date-picker-selected-text: var(--brand-foreground); --date-picker-today-ring: var(--brand)"
+                  />
+                  <wmcp-select name="party" label="Party size" placeholder="How many?" required>
+                    <option v-for="p in PARTY" :key="p" :value="p">{{ p }} {{ p === '1' ? 'guest' : 'guests' }}</option>
+                  </wmcp-select>
+                  <wmcp-select name="time" label="Time" placeholder="What time?" required>
+                    <option v-for="t in TIMES" :key="t" :value="t">{{ t }}</option>
+                  </wmcp-select>
+                </div>
+                <wmcp-button
+                  type="submit"
+                  name="book"
+                  variant="primary"
+                  size="lg"
+                  class="block w-full"
+                  style="--button-primary-bg: var(--brand); --button-primary-bg-hover: var(--brand); --button-primary-text: var(--brand-foreground)"
+                >
+                  Book table
+                </wmcp-button>
+              </form>
+            </wmcp-form>
+          </div>
           <wmcp-toast v-if="ready" ref="toastRef" expose label="Reservation notifications" />
 
           <!-- The page's own confirmation (what a visitor sees after booking) -->

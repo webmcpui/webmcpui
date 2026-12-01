@@ -101,6 +101,13 @@ export class WmcpDatePicker extends WmcpFormControl {
       .control:disabled {
         cursor: not-allowed;
       }
+      .control .value,
+      .control .placeholder {
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
       .control .placeholder {
         color: var(--input-placeholder, var(--muted-foreground, oklch(0.556 0 0)));
       }
