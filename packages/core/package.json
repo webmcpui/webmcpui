@@ -53,7 +53,7 @@
   },
   "dependencies": {
     "@w3c/webmcp-polyfill": "0.2.0",
-    "@webmcpui/webmcp": "workspace:^",
+    "@webmcpui/webmcp": "^0.5.0",
     "lit": "^3.3.3"
   },
   "devDependencies": {

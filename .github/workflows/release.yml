@@ -92,8 +92,10 @@ jobs:
         run: pnpm build
 
       # --- npm (OIDC trusted publishing; provenance is automatic) ---
-      # `pnpm publish`, not `npm publish`: core depends on @webmcpui/webmcp via
-      # `workspace:^`, which only pnpm rewrites to a real range in the tarball.
+      # Plain `npm publish` ships package.json verbatim, so internal deps in
+      # `dependencies` must be real ranges (core → @webmcpui/webmcp "^x.y.z"),
+      # never `workspace:`. pnpm links them locally (link-workspace-packages)
+      # and Changesets keeps the range current on each bump.
 
       - name: Publish @webmcpui/webmcp to npm
         working-directory: packages/webmcp
@@ -102,7 +104,7 @@ jobs:
           if npm view "@webmcpui/webmcp@$VER" version >/dev/null 2>&1; then
             echo "@webmcpui/webmcp@$VER already on npm — skipping."
           else
-            pnpm publish --access public --no-git-checks
+            npm publish --access public
           fi
 
       - name: Publish @webmcpui/tokens to npm
@@ -112,7 +114,7 @@ jobs:
           if npm view "@webmcpui/tokens@$VER" version >/dev/null 2>&1; then
             echo "@webmcpui/tokens@$VER already on npm — skipping."
           else
-            pnpm publish --access public --no-git-checks
+            npm publish --access public
           fi
 
       - name: Publish @webmcpui/core to npm
@@ -122,7 +124,7 @@ jobs:
           if npm view "@webmcpui/core@$VER" version >/dev/null 2>&1; then
             echo "@webmcpui/core@$VER already on npm — skipping."
           else
-            pnpm publish --access public --no-git-checks
+            npm publish --access public
           fi
 
       # Framework wrappers (npm only; they're React/Vue-specific). First publish
@@ -134,7 +136,7 @@ jobs:
           if npm view "@webmcpui/react@$VER" version >/dev/null 2>&1; then
             echo "@webmcpui/react@$VER already on npm — skipping."
           else
-            pnpm publish --access public --no-git-checks
+            npm publish --access public
           fi
 
       - name: Publish @webmcpui/vue to npm
@@ -144,7 +146,7 @@ jobs:
           if npm view "@webmcpui/vue@$VER" version >/dev/null 2>&1; then
             echo "@webmcpui/vue@$VER already on npm — skipping."
           else
-            pnpm publish --access public --no-git-checks
+            npm publish --access public
           fi
 
       # --- JSR (tokenless OIDC; webmcp + core only — the others can't live on
