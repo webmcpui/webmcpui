@@ -1,6 +1,6 @@
 {
   "name": "@webmcpui/vue",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Idiomatic, typed Vue components for webmcpui — WebMCP-native, accessible, shadcn/Tailwind-aligned. Wraps @webmcpui/core.",
   "license": "MIT",
   "author": "Gary Pfaff (Pfaff Digital)",
@@ -40,7 +40,7 @@
     "access": "public"
   },
   "peerDependencies": {
-    "@webmcpui/core": ">=0.3.0",
+    "@webmcpui/core": ">=0.5.0",
     "vue": ">=3.4"
   },
   "devDependencies": {

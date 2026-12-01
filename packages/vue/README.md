@@ -49,8 +49,9 @@ tool that an agent can call. With no agent present it's a no-op.
 
 ## Components
 
-`Button` · `Input` · `Dialog` · `Tabs` — more land each release as the core kit
-grows. Props mirror the [element attributes](https://webmcpui.com/docs):
+`Button` · `Input` · `DatePicker` · `Form` · `Dialog` · `Tabs` · `Switch` ·
+`Tooltip` · `Badge` · `Separator` · `Alert` · `Progress` · `Avatar` · `Card` ·
+`Skeleton` · `Spinner` — more land each release as the core kit grows. Props mirror the [element attributes](https://webmcpui.com/docs):
 `variant`, `size`, `type`, `disabled`, `expose`, `tool-name`, … plus the
 `v-model` bindings above.
 

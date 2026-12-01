@@ -49,8 +49,9 @@ an open — that an agent can call. With no agent present it's a no-op.
 
 ## Components
 
-`Button` · `Input` · `Dialog` · `Tabs` — more land each release as the core kit
-grows. Props mirror the [element attributes](https://webmcpui.com/docs) (camelCased):
+`Button` · `Input` · `DatePicker` · `Form` · `Dialog` · `Tabs` · `Switch` ·
+`Tooltip` · `Badge` · `Separator` · `Alert` · `Progress` · `Avatar` · `Card` ·
+`Skeleton` · `Spinner` — more land each release as the core kit grows. Props mirror the [element attributes](https://webmcpui.com/docs) (camelCased):
 `variant`, `size`, `value`, `type`, `open`, `active`, `disabled`, `expose`, `toolName`, …
 
 Imperative handles come through the `ref` — e.g. `dialogRef.current.show()`.

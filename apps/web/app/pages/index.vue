@@ -65,6 +65,20 @@ const tab = ref<'build' | 'cdn'>('build');
 // *reading*) rather than a form value.
 const interaction = [
   {
+    icon: 'lucide:clipboard-list',
+    name: 'Form',
+    tag: '<wmcp-form>',
+    to: '/docs/elements/form',
+    body: 'One tool fills the whole form; the person reviews and submits.',
+  },
+  {
+    icon: 'lucide:calendar-days',
+    name: 'Date picker',
+    tag: '<wmcp-date-picker>',
+    to: '/docs/elements/date-picker',
+    body: 'An accessible calendar whose availability rules agents respect too.',
+  },
+  {
     icon: 'lucide:mouse-pointer-click',
     name: 'Button',
     tag: '<wmcp-button>',

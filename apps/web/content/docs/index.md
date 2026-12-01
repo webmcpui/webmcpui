@@ -13,7 +13,8 @@ order: 1
 
 Three families of primitives:
 
-- **Form controls** expose a *value* an agent can set — `<wmcp-input>`, `<wmcp-textarea>`, `<wmcp-select>`, `<wmcp-checkbox>`, `<wmcp-radio>` / `<wmcp-radio-group>`. Shared behavior (form association, validation, WebMCP exposure, theming) lives in a `WmcpFormControl` base.
+- **Form controls** expose a *value* an agent can set — `<wmcp-input>`, `<wmcp-textarea>`, `<wmcp-select>`, `<wmcp-checkbox>`, `<wmcp-radio>` / `<wmcp-radio-group>`, `<wmcp-date-picker>`. Shared behavior (form association, validation, WebMCP exposure, theming) lives in a `WmcpFormControl` base.
+- **[`<wmcp-form>`](/docs/elements/form)** exposes a whole form as *one* tool — the agent fills every field in a single call, the person reviews and submits.
 - **Interaction primitives** expose an *action* an agent can trigger — `<wmcp-button>`, `<wmcp-dialog>`, `<wmcp-menu>`, `<wmcp-tabs>`, `<wmcp-popover>`, `<wmcp-switch>`, `<wmcp-tooltip>` — or, for `<wmcp-toast>`, a *reading* an agent can perceive. They share a `WmcpAction` / `WmcpExposable` base.
 - **Presentational primitives** are accessible, themed controls with no agent surface — `<wmcp-badge>`, `<wmcp-separator>`, `<wmcp-alert>`, `<wmcp-progress>`, `<wmcp-avatar>`.
 
