@@ -10,6 +10,7 @@ import { WmcpTabs } from './elements/tabs.js';
 import { WmcpPopover } from './elements/popover.js';
 import { WmcpToast } from './elements/toast.js';
 import { WmcpForm } from './elements/form.js';
+import { WmcpDatePicker } from './elements/date-picker.js';
 import { WmcpSwitch } from './elements/switch.js';
 import { WmcpBadge } from './elements/badge.js';
 import { WmcpSeparator } from './elements/separator.js';
@@ -35,6 +36,7 @@ const elements: WmcpElementCtor[] = [
   WmcpCheckbox,
   WmcpRadio,
   WmcpRadioGroup,
+  WmcpDatePicker,
   WmcpButton,
   WmcpDialog,
   WmcpMenu,

@@ -21,7 +21,7 @@ A dropdown built on the native `<select>` (so you get native keyboard and mobile
 </wmcp-select>
 ```
 
-Option groups are supported with `<optgroup>`.
+Option groups are supported with `<optgroup>`. A `placeholder` attribute renders a disabled, muted first option (`<wmcp-select placeholder="Pick a size">`) that is never part of the tool's `enum`.
 
 ## Programmatic options
 
@@ -47,3 +47,17 @@ When exposed, `<wmcp-select>` generates an `enum`-typed input schema from its op
   "required": ["value"]
 }
 ```
+
+## Theming
+
+The field shares the `--input-*` tokens with [`<wmcp-input>`](/docs/elements/input#theming). The native arrow is replaced by a chevron drawn by the element, so it looks the same in every browser and follows your palette:
+
+```css
+:root {
+  --select-chevron: var(--muted-foreground);
+  --select-chevron-active: var(--foreground); /* hover and focus */
+  --select-chevron-size: 1rem;
+}
+```
+
+Parts: `control` (the `<select>`) and `chevron`.

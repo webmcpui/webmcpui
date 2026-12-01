@@ -263,6 +263,16 @@ export abstract class WmcpFormControl extends WmcpExposable {
     return 'This field is required.';
   }
 
+  /**
+   * An element-specific constraint violation for the current value (a date
+   * outside `min`/`max`, say), or `''` when the value is acceptable. Checked
+   * after `required` and before the Standard Schema; reported as a
+   * `customError`. Subclasses override.
+   */
+  protected constraintError(): string {
+    return '';
+  }
+
   override disconnectedCallback(): void {
     super.disconnectedCallback(); // WmcpExposable disposes the tool.
     this.removeEventListener('invalid', this.onInvalid);
@@ -419,6 +429,10 @@ export abstract class WmcpFormControl extends WmcpExposable {
         message: this.requiredMessage || this.requiredMessageDefault,
         flags: { valueMissing: true },
       };
+    }
+    const constraint = this.constraintError();
+    if (constraint) {
+      return { valid: false, message: constraint, flags: { customError: true } };
     }
     if (isStandardSchema(this.schema)) {
       const outcome = await validateStandard(this.schema, this.validationValue);

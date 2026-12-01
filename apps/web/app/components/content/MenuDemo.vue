@@ -17,8 +17,8 @@ function onSelect(e: Event) {
   chosen.value = (e as CustomEvent<{ label: string }>).detail.label;
 }
 
-function refreshTool() {
-  const t = agent?.get('select-row-action');
+async function refreshTool() {
+  const t = await agent?.get('select-row-action');
   if (t) tool.value = { name: t.name, description: t.description, schema: t.inputSchema };
 }
 
@@ -26,7 +26,7 @@ async function onOpen() {
   agent ??= installFakeAgent();
   await nextTick();
   await new Promise((r) => requestAnimationFrame(() => r(null)));
-  refreshTool();
+  await refreshTool();
 }
 
 function reset() {
@@ -48,8 +48,6 @@ async function runAgent() {
     running.value = false;
   }
 }
-
-onBeforeUnmount(() => agent?.restore());
 </script>
 
 <template>

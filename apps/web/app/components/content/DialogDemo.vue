@@ -23,8 +23,8 @@ function cancel() {
   log.value.push({ role: 'user', text: 'user dismissed the dialog' });
 }
 
-function refreshTool() {
-  const t = agent?.get('confirm-booking');
+async function refreshTool() {
+  const t = await agent?.get('confirm-booking');
   if (t) tool.value = { name: t.name, description: t.description, schema: t.inputSchema };
 }
 
@@ -32,7 +32,7 @@ async function onOpen() {
   agent ??= installFakeAgent();
   await nextTick();
   await new Promise((r) => requestAnimationFrame(() => r(null)));
-  refreshTool();
+  await refreshTool();
 }
 
 function reset() {
@@ -53,8 +53,6 @@ async function runAgent() {
     running.value = false;
   }
 }
-
-onBeforeUnmount(() => agent?.restore());
 </script>
 
 <template>

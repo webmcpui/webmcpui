@@ -1,0 +1,9 @@
+{
+  "components": {
+    "select": {
+      "chevron": { "$type": "color", "$value": "{base.muted-foreground}" },
+      "chevron-active": { "$type": "color", "$value": "{base.foreground}" },
+      "chevron-size": { "$type": "dimension", "$value": "1rem" }
+    }
+  }
+}

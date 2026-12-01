@@ -160,5 +160,49 @@ describe('wmcp-select', () => {
       } finally {
       }
     });
+
+    it('draws its own chevron in place of the native arrow', async () => {
+      const el = await fixture<WmcpSelect>(html`
+        <wmcp-select label="Size">
+          <option value="s">Small</option>
+        </wmcp-select>
+      `);
+      const select = el.shadowRoot!.querySelector('select')!;
+      expect(getComputedStyle(select).appearance).to.equal('none');
+      const chevron = el.shadowRoot!.querySelector('[part="chevron"]')!;
+      expect(chevron).to.exist;
+      expect(chevron.getAttribute('aria-hidden')).to.equal('true');
+      expect(getComputedStyle(chevron).pointerEvents).to.equal('none');
+    });
+
+    it('mutes the text while the placeholder is shown', async () => {
+      const el = await fixture<WmcpSelect>(html`
+        <wmcp-select label="Size" placeholder="Pick a size">
+          <option value="s">Small</option>
+          <option value="m">Medium</option>
+        </wmcp-select>
+      `);
+      const select = el.shadowRoot!.querySelector('select')!;
+      expect(select.classList.contains('placeholder-shown')).to.be.true;
+      expect(select.value).to.equal('');
+      el.value = 'm';
+      await el.updateComplete;
+      expect(select.classList.contains('placeholder-shown')).to.be.false;
+      expect(select.value).to.equal('m');
+    });
+
+    it('leaves disabled options (placeholders) out of the enum', async () => {
+      const agent = installFakeAgent();
+      await fixture<WmcpSelect>(html`
+        <wmcp-select name="size" expose>
+          <option value="" disabled selected>Choose…</option>
+          <option value="s">Small</option>
+          <option value="l" disabled>Large (sold out)</option>
+          <option value="m">Medium</option>
+        </wmcp-select>
+      `);
+      const tool = await agent.get('fill-size');
+      expect((tool!.inputSchema as any).properties.value.enum).to.deep.equal(['s', 'm']);
+    });
   });
 });

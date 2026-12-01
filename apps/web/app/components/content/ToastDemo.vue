@@ -24,8 +24,8 @@ function throwEvent(i: number) {
   log.value.push({ role: 'user', text: `page threw a toast: "${e.message}"` });
 }
 
-function refreshTool() {
-  const t = agent?.get('read-notifications');
+async function refreshTool() {
+  const t = await agent?.get('read-notifications');
   if (t) tool.value = { name: t.name, description: t.description, schema: t.inputSchema };
 }
 
@@ -33,7 +33,7 @@ async function onOpen() {
   agent ??= installFakeAgent();
   await nextTick();
   await new Promise((r) => requestAnimationFrame(() => r(null)));
-  refreshTool();
+  await refreshTool();
 }
 
 function reset() {
@@ -54,8 +54,6 @@ async function runAgent() {
     running.value = false;
   }
 }
-
-onBeforeUnmount(() => agent?.restore());
 </script>
 
 <template>

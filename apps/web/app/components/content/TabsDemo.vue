@@ -18,8 +18,8 @@ function onChange(e: Event) {
   active.value = (e as CustomEvent<{ value: string }>).detail.value;
 }
 
-function refreshTool() {
-  const t = agent?.get('switch-account');
+async function refreshTool() {
+  const t = await agent?.get('switch-account');
   if (t) tool.value = { name: t.name, description: t.description, schema: t.inputSchema };
 }
 
@@ -27,7 +27,7 @@ async function onOpen() {
   agent ??= installFakeAgent();
   await nextTick();
   await new Promise((r) => requestAnimationFrame(() => r(null)));
-  refreshTool();
+  await refreshTool();
 }
 
 function reset() {
@@ -48,8 +48,6 @@ async function runAgent() {
     running.value = false;
   }
 }
-
-onBeforeUnmount(() => agent?.restore());
 </script>
 
 <template>
