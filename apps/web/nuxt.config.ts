@@ -171,6 +171,28 @@ export default defineNuxtConfig({
               },
             ]
           : []),
+
+        // Name used by pinned tabs and home-screen shortcuts.
+        { name: 'application-name', content: 'webmcpui' },
+        { name: 'apple-mobile-web-app-title', content: 'webmcpui' },
+      ],
+      // Google Search needs a crawlable favicon that is a multiple of 48px and
+      // linked from the home page.
+      link: [
+        { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        {
+          rel: 'icon',
+          type: 'image/png',
+          sizes: '96x96',
+          href: '/favicon-96x96.png',
+        },
+        {
+          rel: 'apple-touch-icon',
+          sizes: '180x180',
+          href: '/apple-touch-icon.png',
+        },
+        { rel: 'manifest', href: '/site.webmanifest' },
       ],
       script: [
         // Google AdSense site verification.

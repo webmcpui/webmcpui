@@ -1,5 +1,20 @@
 <script setup lang="ts">
-useHead({ title: 'webmcpui — agent-aware web components' });
+useHead({
+  title: 'webmcpui — agent-aware web components',
+  script: [
+    // Google uses this for the site name shown in search results.
+    {
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'webmcpui',
+        alternateName: ['WebMCP UI', 'webmcpui.com'],
+        url: 'https://webmcpui.com/',
+      }),
+    },
+  ],
+});
 
 const features = [
   {
