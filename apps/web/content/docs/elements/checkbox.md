@@ -1,7 +1,7 @@
 ---
 title: <wmcp-checkbox>
 navTitle: Checkbox
-description: A boolean control whose WebMCP tool takes a checked argument.
+description: A single boolean form control whose WebMCP tool takes one checked argument, so an agent can tick or clear it.
 group: Elements
 groupOrder: 2
 order: 4

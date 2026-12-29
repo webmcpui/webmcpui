@@ -1,7 +1,7 @@
 ---
 title: <wmcp-badge>
 navTitle: Badge
-description: A small status/label pill. Purely presentational — no agent tool.
+description: A small status or label pill for counts, states and tags. Purely presentational, so it registers no agent tool.
 group: Presentational
 groupOrder: 4
 order: 1

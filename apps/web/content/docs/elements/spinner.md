@@ -1,7 +1,7 @@
 ---
 title: <wmcp-spinner>
 navTitle: Spinner
-description: An indeterminate loading indicator with an accessible label.
+description: An indeterminate loading indicator with an accessible label, announced to assistive technology as a status.
 group: Presentational
 groupOrder: 4
 order: 8

@@ -1,7 +1,7 @@
 ---
 title: <wmcp-card>
 navTitle: Card
-description: A themeable surface container that slots its content.
+description: A themeable surface container that slots its content, for grouping related controls and text into one panel.
 group: Presentational
 groupOrder: 4
 order: 6

@@ -1,7 +1,7 @@
 ---
 title: <wmcp-skeleton>
 navTitle: Skeleton
-description: A decorative loading placeholder that pulses while content loads.
+description: A decorative loading placeholder that pulses while content loads, hidden from assistive technology.
 group: Presentational
 groupOrder: 4
 order: 7

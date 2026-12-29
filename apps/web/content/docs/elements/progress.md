@@ -1,7 +1,7 @@
 ---
 title: <wmcp-progress>
 navTitle: Progress
-description: A determinate or indeterminate progress bar with progressbar a11y.
+description: A determinate or indeterminate progress bar with full progressbar accessibility, driven by value and max attributes.
 group: Presentational
 groupOrder: 4
 order: 4
