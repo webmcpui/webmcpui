@@ -130,7 +130,6 @@ export default defineNuxtConfig({
         // URL must be absolute for scrapers to resolve it.
         { property: 'og:type', content: 'website' },
         { property: 'og:site_name', content: 'webmcpui' },
-        { property: 'og:url', content: 'https://webmcpui.com' },
         {
           property: 'og:title',
           content: 'webmcpui — agent-aware web components',

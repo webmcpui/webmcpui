@@ -90,8 +90,9 @@ for (const p of parsed) {
   full += `\n${p.body}\n`;
 }
 
-// --- sitemap.xml: homepage + every docs page, in reading order ---
-const sitemapUrls = ['/', ...parsed.map((p) => p.url)];
+// --- sitemap.xml: homepage, inspector + every docs page, in reading order ---
+// Trailing-slash (canonical) form: Cloudflare Pages 308s the bare paths.
+const sitemapUrls = ['/', '/inspector/', ...parsed.map((p) => `${p.url}/`)];
 const sitemap =
   `<?xml version="1.0" encoding="UTF-8"?>\n` +
   `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +

@@ -49,10 +49,19 @@ const next = computed(() => {
 
 const toc = computed(() => page.value?.body?.toc?.links ?? []);
 
-useHead(() => ({
-  title: page.value ? `${page.value.title} — webmcpui docs` : 'webmcpui docs',
-}));
-useSeoMeta({ description: () => page.value?.description });
+// Shared by <title> and the social cards.
+const title = computed(() =>
+  page.value ? `${page.value.title} — webmcpui docs` : 'webmcpui docs',
+);
+
+useHead(() => ({ title: title.value }));
+useSeoMeta({
+  description: () => page.value?.description,
+  ogTitle: title,
+  twitterTitle: title,
+  ogDescription: () => page.value?.description,
+  twitterDescription: () => page.value?.description,
+});
 </script>
 
 <template>

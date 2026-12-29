@@ -1,8 +1,15 @@
 <script setup lang="ts">
+const title = 'WebMCP Inspector — webmcpui';
+const description =
+  'A workbench over the real document.modelContext: see the tools this page publishes, call them the way an agent would, and read exactly what the host returns.';
+
 useSeoMeta({
-  title: 'WebMCP Inspector — webmcpui',
-  description:
-    'A workbench over the real document.modelContext: see the tools this page publishes, call them the way an agent would, and read exactly what the host returns.',
+  title,
+  description,
+  ogTitle: title,
+  twitterTitle: title,
+  ogDescription: description,
+  twitterDescription: description,
 });
 </script>
 
