@@ -41,7 +41,7 @@ const groups = computed(() => {
           <NuxtLink
             :to="link.path"
             class="bouncy block rounded-lg px-3 py-1.5 text-sm text-muted-foreground hover:bg-surface-2 hover:text-foreground"
-            active-class="!bg-brand-soft !text-brand font-medium"
+            exact-active-class="!bg-brand-soft !text-brand font-medium"
           >
             {{ link.navTitle ?? link.title }}
           </NuxtLink>

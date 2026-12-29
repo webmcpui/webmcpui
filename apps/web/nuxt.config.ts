@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 
 // --- Google tags ------------------------------------------------------------
@@ -12,6 +13,19 @@ const GTM_ID = 'GTM-WBFMN73R';
 const GOOGLE_SITE_VERIFICATION = '';
 // Keep tracking out of `nuxt dev`; `nuxt build`/`generate` run as production.
 const isProdBuild = process.env.NODE_ENV === 'production';
+
+// Every <wmcp-*> tag @webmcpui/core ships, read from each element class's
+// `static tagName` so a new element needs no edit here. Read from source, not
+// imported: `nuxt prepare` runs on install, before core is built.
+const ELEMENTS_DIR = new URL('../../packages/core/src/elements/', import.meta.url);
+const WMCP_TAGS = readdirSync(ELEMENTS_DIR).flatMap((file) =>
+  Array.from(
+    readFileSync(new URL(file, ELEMENTS_DIR), 'utf8').matchAll(
+      /static readonly tagName(?:: string)? = '(wmcp-[a-z-]+)'/g,
+    ),
+    (match) => match[1]!,
+  ),
+);
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 /**
@@ -59,6 +73,12 @@ export default defineNuxtConfig({
         },
       },
     },
+  },
+
+  // <wmcp-*> tags written straight into markdown: without this the MDC renderer
+  // takes them for component names and emits <WmcpCard>, which never upgrades.
+  mdc: {
+    components: { customElements: WMCP_TAGS },
   },
 
   css: [
