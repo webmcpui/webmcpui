@@ -1,7 +1,7 @@
 ---
 title: <wmcp-separator>
 navTitle: Separator
-description: A thin rule dividing content, horizontal or vertical.
+description: A thin rule that divides content, horizontal or vertical, with separator semantics for assistive technology.
 group: Presentational
 groupOrder: 4
 order: 5

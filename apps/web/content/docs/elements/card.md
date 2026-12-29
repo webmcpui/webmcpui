@@ -1,7 +1,7 @@
 ---
 title: <wmcp-card>
 navTitle: Card
-description: A themeable surface container that slots its content.
+description: A themeable surface container that slots its content, for grouping related controls and text into one panel.
 group: Presentational
 groupOrder: 4
 order: 6
@@ -12,7 +12,7 @@ order: 6
 A surface container — the box you group related content into. Purely presentational (no [WebMCP tool](/docs/webmcp)); content is slotted, so you compose freely with any markup or other `<wmcp-*>` elements inside.
 
 <wmcp-card style="max-width:22rem">
-  <h3 style="margin:0 0 0.25rem">Pro plan</h3>
+  <p style="margin:0 0 0.25rem; font-size:1.2rem; font-weight:600; color:var(--foreground)">Pro plan</p>
   <p style="margin:0 0 0.75rem; color:var(--muted-foreground)">Everything in Free, plus priority support.</p>
   <wmcp-button variant="primary">Upgrade</wmcp-button>
 </wmcp-card>

@@ -32,6 +32,14 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',
   devtools: { enabled: true },
 
+  experimental: {
+    defaults: {
+      // Cloudflare Pages serves the trailing-slash URL with a 200 and 308s the
+      // bare path, so every internal link (markdown links too) renders with it.
+      nuxtLink: { trailingSlash: 'append' },
+    },
+  },
+
   modules: ['@nuxt/content', '@nuxtjs/color-mode', '@nuxt/icon', '@nuxt/fonts'],
 
   content: {

@@ -63,6 +63,9 @@ parsed.sort(
     (a.data.order ?? 99) - (b.data.order ?? 99),
 );
 
+// Page URLs take the trailing-slash (canonical) form everywhere below:
+// Cloudflare Pages 308s the bare paths.
+
 // --- llms.txt: grouped link index ---
 const groups = new Map();
 for (const p of parsed) {
@@ -76,7 +79,7 @@ for (const [group, items] of groups) {
   for (const p of items) {
     const title = p.data.title ?? p.data.navTitle ?? p.url;
     const desc = p.data.description ? `: ${p.data.description}` : '';
-    index += `- [${title}](${SITE}${p.url})${desc}\n`;
+    index += `- [${title}](${SITE}${p.url}/)${desc}\n`;
   }
 }
 index += `\n## Full text\n- [llms-full.txt](${SITE}/llms-full.txt): every doc page concatenated.\n`;
@@ -85,13 +88,12 @@ index += `\n## Full text\n- [llms-full.txt](${SITE}/llms-full.txt): every doc pa
 let full = `# webmcpui — full documentation\n\n> ${SUMMARY}\n\nSource: ${SITE}\n`;
 for (const p of parsed) {
   full += `\n\n---\n\n# ${p.data.title ?? p.url}\n`;
-  full += `URL: ${SITE}${p.url}\n`;
+  full += `URL: ${SITE}${p.url}/\n`;
   if (p.data.description) full += `\n${p.data.description}\n`;
   full += `\n${p.body}\n`;
 }
 
 // --- sitemap.xml: homepage, inspector + every docs page, in reading order ---
-// Trailing-slash (canonical) form: Cloudflare Pages 308s the bare paths.
 const sitemapUrls = ['/', '/inspector/', ...parsed.map((p) => `${p.url}/`)];
 const sitemap =
   `<?xml version="1.0" encoding="UTF-8"?>\n` +
