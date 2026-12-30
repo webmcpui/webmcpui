@@ -42,3 +42,11 @@ Each variant is a pair of CSS custom properties, defaulting through the [design 
   --badge-radius: 0.375rem; /* squared-off badges */
 }
 ```
+
+For anything the custom properties don't cover, style the inner surface with `::part(base)` — the box lives inside the shadow tree, so a page-level CSS reset (Tailwind's preflight, for example) can't strip its padding or border.
+
+```css
+wmcp-badge::part(base) {
+  border-style: dashed;
+}
+```

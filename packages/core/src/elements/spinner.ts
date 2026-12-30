@@ -1,10 +1,20 @@
-import { LitElement, css, type CSSResultGroup, type PropertyValues } from 'lit';
+import {
+  LitElement,
+  html,
+  css,
+  type CSSResultGroup,
+  type PropertyValues,
+  type TemplateResult,
+} from 'lit';
 import { property } from 'lit/decorators.js';
 
 /**
  * `<wmcp-spinner>` — an indeterminate loading indicator. Presentational;
  * `role="status"` with an accessible `label` (default "Loading…"). Stops
  * animating under `prefers-reduced-motion`.
+ *
+ * The surface is the inner `part="base"`, so page resets can't strip it; style it
+ * via the custom properties or `::part(base)`.
  *
  * Not auto-registered — call `defineComponents()` (or load the CDN bundle).
  */
@@ -14,18 +24,24 @@ export class WmcpSpinner extends LitElement {
   static styles: CSSResultGroup = css`
     :host {
       display: inline-block;
-      width: var(--spinner-size, 1.25rem);
-      height: var(--spinner-size, 1.25rem);
+      width: calc(var(--spinner-size, 1.25rem) + 2 * var(--spinner-width, 2px));
+      height: calc(var(--spinner-size, 1.25rem) + 2 * var(--spinner-width, 2px));
+    }
+    :host([hidden]) {
+      display: none;
+    }
+    .base {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      height: 100%;
       border: var(--spinner-width, 2px) solid
         var(--spinner-track, var(--secondary, oklch(0.97 0 0)));
       border-top-color: var(--spinner-color, var(--primary, oklch(0.205 0 0)));
       border-radius: 50%;
     }
-    :host([hidden]) {
-      display: none;
-    }
     @media (prefers-reduced-motion: no-preference) {
-      :host {
+      .base {
         animation: spinner-rotate 0.6s linear infinite;
       }
       @keyframes spinner-rotate {
@@ -42,6 +58,10 @@ export class WmcpSpinner extends LitElement {
   override connectedCallback(): void {
     super.connectedCallback();
     this.setAttribute('role', 'status');
+  }
+
+  override render(): TemplateResult {
+    return html`<span class="base" part="base"></span>`;
   }
 
   override updated(changed: PropertyValues<this>): void {

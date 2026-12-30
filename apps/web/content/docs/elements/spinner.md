@@ -37,3 +37,11 @@ Size, thickness, and the two ring colors are custom properties, defaulting throu
   --spinner-color: var(--brand); /* the moving arc */
 }
 ```
+
+For anything the custom properties don't cover, style the inner surface with `::part(base)` — the box lives inside the shadow tree, so a page-level CSS reset (Tailwind's preflight, for example) can't strip its padding or border.
+
+```css
+wmcp-spinner::part(base) {
+  border-style: dashed;
+}
+```

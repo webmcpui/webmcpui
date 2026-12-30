@@ -39,3 +39,11 @@ The left accent bar is per-variant; the rest is themeable through the [design to
   --alert-padding: 1rem 1.25rem;
 }
 ```
+
+For anything the custom properties don't cover, style the inner surface with `::part(base)` — the box lives inside the shadow tree, so a page-level CSS reset (Tailwind's preflight, for example) can't strip its padding or border.
+
+```css
+wmcp-alert::part(base) {
+  border-style: dashed;
+}
+```

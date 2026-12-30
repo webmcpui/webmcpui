@@ -56,24 +56,6 @@
 }
 
 @layer base {
-  /* Tailwind's preflight zeroes padding, margin and border on `*`, and a
-     document rule beats a shadow tree's `:host` styles, so the <wmcp-*>
-     elements that style their own host (card, badge, …) would render flush.
-     Hand those properties back to each element. One entry per tag in
-     packages/core/src/elements (`static tagName`). */
-  :where(
-      wmcp-alert, wmcp-avatar, wmcp-badge, wmcp-button, wmcp-card,
-      wmcp-checkbox, wmcp-date-picker, wmcp-dialog, wmcp-form, wmcp-input,
-      wmcp-menu, wmcp-popover, wmcp-progress, wmcp-radio, wmcp-radio-group,
-      wmcp-select, wmcp-separator, wmcp-skeleton, wmcp-spinner, wmcp-switch,
-      wmcp-tabs, wmcp-textarea, wmcp-toast, wmcp-tooltip
-    ) {
-    box-sizing: revert-layer;
-    border: revert-layer;
-    margin: revert-layer;
-    padding: revert-layer;
-  }
-
   html {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;

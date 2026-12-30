@@ -155,4 +155,36 @@ describe('presentational elements', () => {
     await el.updateComplete;
     expect(el.getAttribute('aria-label')).to.equal('Saving…');
   });
+
+  it('card, alert, badge and spinner keep their box under a page-level reset', async () => {
+    // Regression: the box was painted on :host, which any document rule beats,
+    // so a reset such as Tailwind's preflight stripped padding and border.
+    const reset = document.createElement('style');
+    reset.textContent =
+      '*, ::before, ::after { box-sizing: border-box; border: 0 solid; margin: 0; padding: 0; }';
+    document.head.append(reset);
+    try {
+      const card = await fixture<WmcpCard>(html`<wmcp-card>Body</wmcp-card>`);
+      const alert = await fixture<WmcpAlert>(html`<wmcp-alert>Heads up</wmcp-alert>`);
+      const badge = await fixture<WmcpBadge>(html`<wmcp-badge>New</wmcp-badge>`);
+      const spinner = await fixture<WmcpSpinner>(html`<wmcp-spinner></wmcp-spinner>`);
+      const [cardBase, alertBase, badgeBase, spinnerBase] = await Promise.all(
+        [card, alert, badge, spinner].map(async (el) => {
+          await el.updateComplete;
+          const base = el.shadowRoot!.querySelector('.base')!;
+          expect(base.getAttribute('part')).to.equal('base');
+          return getComputedStyle(base);
+        }),
+      );
+      expect(cardBase.paddingTop).to.equal('20px');
+      expect(cardBase.borderTopWidth).to.equal('1px');
+      expect(alertBase.paddingLeft).to.equal('16px');
+      expect(alertBase.borderLeftWidth).to.equal('3px');
+      expect(badgeBase.paddingLeft).to.equal('8px');
+      expect(badgeBase.borderTopWidth).to.equal('1px');
+      expect(spinnerBase.borderTopWidth).to.equal('2px');
+    } finally {
+      reset.remove();
+    }
+  });
 });
