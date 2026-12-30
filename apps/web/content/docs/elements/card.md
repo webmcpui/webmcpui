@@ -40,3 +40,11 @@ Padding, border, radius, and an optional elevation shadow are custom properties,
   --card-shadow: 0 4px 20px oklch(0 0 0 / 0.06); /* lift the surface */
 }
 ```
+
+For anything the custom properties don't cover, style the inner surface with `::part(base)` — the box lives inside the shadow tree, so a page-level CSS reset (Tailwind's preflight, for example) can't strip its padding or border.
+
+```css
+wmcp-card::part(base) {
+  border-style: dashed;
+}
+```

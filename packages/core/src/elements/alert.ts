@@ -17,6 +17,9 @@ export type WmcpAlertVariant = 'info' | 'success' | 'warning' | 'error';
  * for `error`/`warning`, `role="status"` otherwise. Optional `title`; the
  * message is the default slot.
  *
+ * The surface is the inner `part="base"`, so page resets can't strip it; style it
+ * via the custom properties or `::part(base)`.
+ *
  * Not auto-registered — call `defineComponents()` (or load the CDN bundle).
  */
 export class WmcpAlert extends LitElement {
@@ -25,6 +28,13 @@ export class WmcpAlert extends LitElement {
   static styles: CSSResultGroup = css`
     :host {
       display: block;
+    }
+    :host([hidden]) {
+      display: none;
+    }
+    .base {
+      display: block;
+      box-sizing: border-box;
       padding: var(--alert-padding, 0.75rem 1rem);
       color: var(--alert-text, var(--foreground, oklch(0.145 0 0)));
       background: var(--alert-bg, var(--background, oklch(1 0 0)));
@@ -33,9 +43,6 @@ export class WmcpAlert extends LitElement {
       border-radius: var(--alert-radius, var(--radius, 0.625rem));
       font-family: var(--alert-font-family, ui-sans-serif, system-ui, sans-serif);
       font-size: var(--alert-font-size, 0.875rem);
-    }
-    :host([hidden]) {
-      display: none;
     }
     :host([variant='success']) {
       --alert-accent: var(--alert-accent-success, oklch(0.627 0.13 160));
@@ -77,8 +84,10 @@ export class WmcpAlert extends LitElement {
 
   override render(): TemplateResult {
     return html`
-      ${this.title ? html`<div class="title">${this.title}</div>` : nothing}
-      <div class="message"><slot></slot></div>
+      <div class="base" part="base">
+        ${this.title ? html`<div class="title">${this.title}</div>` : nothing}
+        <div class="message"><slot></slot></div>
+      </div>
     `;
   }
 }
